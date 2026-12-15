@@ -1,0 +1,114 @@
+package bf.fasogestion.it;
+
+import bf.fasogestion.db.DocumentType;
+import bf.fasogestion.db.FasoGestionSql;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+public abstract class AbstractIT {
+
+    protected static final UUID S1 = Ids.of("S1"), ADMIN = Ids.of("admin"), VENDEUR_PV2 = Ids.of("vendeur_pv2"),
+            PV1 = Ids.of("PV1"), D1 = Ids.of("D1"), C1 = Ids.of("C1"), C2 = Ids.of("C2"),
+            RIZ_KG = Ids.of("riz_kg"), SUCRE_KG = Ids.of("sucre_kg"), RIZ = Ids.of("riz"), SUCRE = Ids.of("sucre"),
+            SESS1 = Ids.of("SESS1"),
+            SX = Ids.of("SX"), SX_ADMIN = Ids.of("SX_admin"), SX_PV = Ids.of("SX_PV"), SX_D = Ids.of("SX_D"),
+            SX_RIZ_KG = Ids.of("SX_riz_kg"), SP = Ids.of("SP");
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry r) {
+        r.add("spring.datasource.url", ItDatabase::jdbcUrl);
+        r.add("spring.datasource.username", () -> ItDatabase.API);
+        r.add("spring.datasource.password", () -> ItDatabase.API_PW);
+        r.add("spring.flyway.user", () -> ItDatabase.OWNER);
+        r.add("spring.flyway.password", () -> ItDatabase.OWNER_PW);
+    }
+
+    @LocalServerPort protected int port;
+    @Autowired protected JdbcClient jdbc;            // connexion fasogestion_api
+    @Autowired protected FasoGestionSql sql;
+    @Autowired protected TransactionTemplate tx;
+    @Autowired protected JsonMapper json;
+    protected final HttpClient http = HttpClient.newHttpClient();
+
+    @BeforeEach
+    void fixture() {
+        ItDatabase.loadFixtureOnce();
+    }
+
+    /** Ligne de brouillon : unite, quantite, prix unitaire. */
+    protected record Line(UUID productUnit, String qty, String price) {}
+
+    /**
+     * Cree un brouillon de vente AVEC LE ROLE APPLICATIF (droits INSERT de V5), dans sa propre
+     * transaction : numero via fn_next_document_number, lignes, puis sous-total et total.
+     */
+    protected UUID draftSale(UUID store, UUID pv, UUID depot, UUID customer, UUID createdBy, Line... lines) {
+        return tx.execute(st -> {
+            UUID id = UUID.randomUUID();
+            String number = sql.nextDocumentNumber(store, DocumentType.SALE);
+            jdbc.sql("""
+                    INSERT INTO sales(id, store_id, store_location_id, stock_location_id, customer_id, sale_number, created_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)""").params(id, store, pv, depot, customer, number, createdBy).update();
+            BigDecimal total = BigDecimal.ZERO;
+            for (Line l : lines) {
+                BigDecimal q = new BigDecimal(l.qty()), p = new BigDecimal(l.price());
+                BigDecimal lt = q.multiply(p).setScale(2, RoundingMode.HALF_UP);
+                total = total.add(lt);
+                jdbc.sql("""
+                        INSERT INTO sale_items(id, store_id, sale_id, product_id, product_unit_id, quantity,
+                               conversion_factor_snapshot, base_quantity, unit_price, line_total)
+                        SELECT gen_random_uuid(), ?, ?, pu.product_id, pu.id, ?, NULL, NULL, ?, ?
+                          FROM product_units pu WHERE pu.id = ?""")
+                        .params(store, id, q, p, lt, l.productUnit()).update();
+            }
+            jdbc.sql("UPDATE sales SET subtotal = ?, total_amount = ? WHERE id = ?").params(total, total, id).update();
+            return id;
+        });
+    }
+
+    protected String saleStatus(UUID sale) {
+        return jdbc.sql("SELECT status FROM sales WHERE id = ?").param(sale).query(String.class).single();
+    }
+
+    protected BigDecimal stock(UUID depot, UUID product) {
+        return jdbc.sql("SELECT quantity_on_hand FROM stock_balances WHERE stock_location_id = ? AND product_id = ?")
+                .params(depot, product).query(BigDecimal.class).single();
+    }
+
+    protected record Http(int status, JsonNode body, HttpResponse<String> raw) {}
+
+    protected Http post(String path, UUID store, UUID user, String body) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Content-Type", "application/json").header("X-FG-User", user.toString())
+                .header("X-FG-Store", store.toString()).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        return send(req);
+    }
+
+    protected Http get(String path, UUID store, UUID user) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("X-FG-User", user.toString()).header("X-FG-Store", store.toString()).GET().build();
+        return send(req);
+    }
+
+    private Http send(HttpRequest req) throws Exception {
+        HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
+        JsonNode body = r.body() == null || r.body().isBlank() ? null : json.readTree(r.body());
+        return new Http(r.statusCode(), body, r);
+    }
+}

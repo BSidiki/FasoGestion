@@ -1,0 +1,62 @@
+-- Jeu de donnees des tests d'integration (charge par fasogestion_owner, apres Flyway)
+-- Identifiants : md5('NOM')::uuid (meme convention que test.id() du pack SQL).
+CREATE FUNCTION pg_temp.id(p TEXT) RETURNS UUID LANGUAGE sql IMMUTABLE AS $$ SELECT md5(p)::uuid $$;
+
+-- ===== S1 : entreprise principale, formule MULTI en essai =====
+INSERT INTO stores(id,code,name) VALUES (pg_temp.id('S1'),'S1','Alimentation Wend-Konta');
+INSERT INTO subscriptions(store_id,plan_id,billing_period,starts_at,ends_at,status)
+SELECT pg_temp.id('S1'),id,'MONTHLY',now()-interval '1 day',now()+interval '30 days','TRIAL' FROM subscription_plans WHERE code='MULTI';
+INSERT INTO users(id,store_id,username,password_hash) VALUES
+ (pg_temp.id('admin'),pg_temp.id('S1'),'admin','x'),
+ (pg_temp.id('vendeur_pv2'),pg_temp.id('S1'),'vendeur2','x');
+INSERT INTO store_locations(id,store_id,code,name,is_default) VALUES
+ (pg_temp.id('PV1'),pg_temp.id('S1'),'PV1','Boutique Gounghin',true),
+ (pg_temp.id('PV2'),pg_temp.id('S1'),'PV2','Boutique Tampouy',false);
+INSERT INTO stock_locations(id,store_id,code,name,location_type) VALUES
+ (pg_temp.id('D1'),pg_temp.id('S1'),'D1','Rayon PV1','SHOP_FLOOR'),
+ (pg_temp.id('D2'),pg_temp.id('S1'),'D2','Rayon PV2','SHOP_FLOOR');
+INSERT INTO store_location_stock_locations(store_id,store_location_id,stock_location_id,is_default) VALUES
+ (pg_temp.id('S1'),pg_temp.id('PV1'),pg_temp.id('D1'),true),
+ (pg_temp.id('S1'),pg_temp.id('PV2'),pg_temp.id('D2'),true);
+INSERT INTO user_store_locations(store_id,user_id,store_location_id) VALUES
+ (pg_temp.id('S1'),pg_temp.id('vendeur_pv2'),pg_temp.id('PV2'));
+INSERT INTO products(id,store_id,name,base_unit_id) VALUES
+ (pg_temp.id('riz'),  pg_temp.id('S1'),'Riz parfume',(SELECT id FROM units WHERE code='KG')),
+ (pg_temp.id('sucre'),pg_temp.id('S1'),'Sucre',      (SELECT id FROM units WHERE code='KG'));
+INSERT INTO product_units(id,store_id,product_id,unit_id,conversion_factor,is_base_unit,purchase_price,selling_price) VALUES
+ (pg_temp.id('riz_kg'),  pg_temp.id('S1'),pg_temp.id('riz'),  (SELECT id FROM units WHERE code='KG'),1,true,500,1250),
+ (pg_temp.id('sucre_kg'),pg_temp.id('S1'),pg_temp.id('sucre'),(SELECT id FROM units WHERE code='KG'),1,true,700,800);
+INSERT INTO customers(id,store_id,code,name,credit_limit) VALUES
+ (pg_temp.id('C1'),pg_temp.id('S1'),'C1','Client Ouedraogo',NULL),
+ (pg_temp.id('C2'),pg_temp.id('S1'),'C2','Client Kabore (plafond 30 000)',30000);
+INSERT INTO categories(id,store_id,code,name) VALUES
+ (pg_temp.id('CAT_A'),pg_temp.id('S1'),'A','Alimentation');
+INSERT INTO categories(id,store_id,code,name,parent_id) VALUES
+ (pg_temp.id('CAT_B'),pg_temp.id('S1'),'B','Cereales',pg_temp.id('CAT_A'));
+INSERT INTO cash_registers(id,store_id,store_location_id,code,name) VALUES
+ (pg_temp.id('CAISSE1'),pg_temp.id('S1'),pg_temp.id('PV1'),'C1','Caisse PV1');
+INSERT INTO cash_sessions(id,store_id,cash_register_id,opened_by,opening_amount) VALUES
+ (pg_temp.id('SESS1'),pg_temp.id('S1'),pg_temp.id('CAISSE1'),pg_temp.id('admin'),5000);
+SELECT fn_stock_initial(pg_temp.id('S1'),pg_temp.id('D1'),pg_temp.id('riz'),  100000,500,pg_temp.id('admin'));
+SELECT fn_stock_initial(pg_temp.id('S1'),pg_temp.id('D1'),pg_temp.id('sucre'),10,    700,pg_temp.id('admin'));
+
+-- ===== SP : formule PRO (5 utilisateurs maximum), deja 5 utilisateurs =====
+INSERT INTO stores(id,code,name) VALUES (pg_temp.id('SP'),'SP','Boutique PRO');
+INSERT INTO subscriptions(store_id,plan_id,billing_period,starts_at,ends_at,status)
+SELECT pg_temp.id('SP'),id,'MONTHLY',now()-interval '1 day',now()+interval '30 days','ACTIVE' FROM subscription_plans WHERE code='PRO';
+INSERT INTO users(store_id,username,password_hash)
+SELECT pg_temp.id('SP'),'u'||g,'x' FROM generate_series(1,5) g;
+
+-- ===== SX : licence revoquee (statut EXPIRED force) apres la mise en place =====
+INSERT INTO stores(id,code,name) VALUES (pg_temp.id('SX'),'SX','Boutique licence expiree');
+INSERT INTO subscriptions(id,store_id,plan_id,billing_period,starts_at,ends_at,status)
+SELECT pg_temp.id('SX_SUB'),pg_temp.id('SX'),id,'MONTHLY',now()-interval '1 day',now()+interval '30 days','ACTIVE' FROM subscription_plans WHERE code='PRO';
+INSERT INTO users(id,store_id,username,password_hash) VALUES (pg_temp.id('SX_admin'),pg_temp.id('SX'),'admin','x');
+INSERT INTO store_locations(id,store_id,code,name,is_default) VALUES (pg_temp.id('SX_PV'),pg_temp.id('SX'),'PV1','PV',true);
+INSERT INTO stock_locations(id,store_id,code,name) VALUES (pg_temp.id('SX_D'),pg_temp.id('SX'),'D1','Depot');
+INSERT INTO store_location_stock_locations VALUES (pg_temp.id('SX'),pg_temp.id('SX_PV'),pg_temp.id('SX_D'),true);
+INSERT INTO products(id,store_id,name,base_unit_id) VALUES (pg_temp.id('SX_riz'),pg_temp.id('SX'),'Riz',(SELECT id FROM units WHERE code='KG'));
+INSERT INTO product_units(id,store_id,product_id,unit_id,conversion_factor,is_base_unit,selling_price) VALUES
+ (pg_temp.id('SX_riz_kg'),pg_temp.id('SX'),pg_temp.id('SX_riz'),(SELECT id FROM units WHERE code='KG'),1,true,600);
+SELECT fn_stock_initial(pg_temp.id('SX'),pg_temp.id('SX_D'),pg_temp.id('SX_riz'),100,500,pg_temp.id('SX_admin'));
+UPDATE subscriptions SET status = 'EXPIRED' WHERE id = pg_temp.id('SX_SUB');
