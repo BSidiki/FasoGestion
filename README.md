@@ -1,4 +1,4 @@
-# FasoGestion backend (squelette, étape 3)
+# FasoGestion backend (étapes 3 et 4)
 
 Spring Boot 4.2, Java 21, PostgreSQL 16, Flyway. Le contrat entre l'application et la base est décrit dans
 [docs/CONTRAT_SPRING_POSTGRESQL.md](docs/CONTRAT_SPRING_POSTGRESQL.md).
@@ -7,6 +7,7 @@ Spring Boot 4.2, Java 21, PostgreSQL 16, Flyway. Le contrat entre l'application 
 | Paquet | Rôle |
 |---|---|
 | `bf.fasogestion.db` | Passerelle `FasoGestionSql` (fonctions SQL), `FgError` (FG001 à FG011), traduction des erreurs |
+| `bf.fasogestion.domain` | Entités JPA et repositories (étape 4), voir [docs/ETAPE4_JPA.md](docs/ETAPE4_JPA.md) |
 | `bf.fasogestion.license` | `LicenseService` (vue `v_license_status`) |
 | `bf.fasogestion.sales` | `SaleCheckoutService` : exemple de service transactionnel conforme au contrat |
 | `bf.fasogestion.web` | Contrôleurs d'exemple et `ApiExceptionHandler` (réponses `application/problem+json`) |
@@ -28,7 +29,7 @@ Depuis l'IDE, sans variables d'environnement : copier `docs/application-local.ex
 
 ## Tests
 ```bash
-mvn verify        # 1 test unitaire + 31 tests d'intégration sur un vrai PostgreSQL
+mvn verify        # 1 test unitaire + 44 tests d'intégration sur un vrai PostgreSQL
 ```
 Les tests d'intégration ont besoin d'un PostgreSQL 16 et d'un compte administrateur qui peut créer des rôles et des bases :
 
