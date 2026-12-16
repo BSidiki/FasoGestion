@@ -107,6 +107,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(pd.getStatus()).body(pd);
     }
 
+    /** Sauvegarde, verification ou restauration impossible (le message dit pourquoi et que rien n'a change). */
+    @ExceptionHandler(bf.fasogestion.backup.BackupException.class)
+    ResponseEntity<ProblemDetail> backup(bf.fasogestion.backup.BackupException ex) {
+        log.warn("Sauvegarde/restauration : {}", ex.getMessage());
+        ProblemDetail pd = technical(HttpStatus.UNPROCESSABLE_CONTENT, "BACKUP", "Sauvegarde", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
+    @ExceptionHandler(bf.fasogestion.backup.BackupBusyException.class)
+    ResponseEntity<ProblemDetail> backupBusy(bf.fasogestion.backup.BackupBusyException ex) {
+        ProblemDetail pd = technical(HttpStatus.CONFLICT, "BACKUP_BUSY", "Operation en cours", ex.getMessage());
+        pd.setProperty("retryable", true);
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     ResponseEntity<ProblemDetail> badRequest(IllegalArgumentException ex) {
         ProblemDetail pd = technical(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Requete invalide", ex.getMessage());

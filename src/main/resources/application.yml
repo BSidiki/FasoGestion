@@ -47,6 +47,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    multipart:
+      # envoi d'une sauvegarde (.fgbak) depuis le navigateur
+      max-file-size: 4GB
+      max-request-size: 4GB
 server:
   error:
     include-stacktrace: never
@@ -62,3 +67,15 @@ fasogestion:
     # Cle PUBLIQUE de l'editeur (contenu de editeur-cle-publique.txt, voir docs/LICENCE.md) : elle verifie les cles
     # de licence hors ligne. Vide : cle de TEST du depot (tools/licence/test), a remplacer avant tout client.
     public-key: ${FG_LICENSE_PUBLIC_KEY:}
+  backup:
+    # Sauvegardes (docs/SAUVEGARDE.md). Dossier relatif au dossier de lancement
+    # (installateur Windows : C:\ProgramData\FasoGestion\sauvegardes).
+    directory: ${FG_BACKUP_DIR:sauvegardes}
+    # Dossier bin de PostgreSQL (pg_dump, pg_restore, psql). Vide : pgsql\bin a cote du programme, PATH,
+    # puis C:\Program Files\PostgreSQL\NN\bin.
+    pg-bin: ${FG_PG_BIN:}
+    # Sauvegarde automatique (cron Spring : seconde minute heure jour mois jour-semaine ; "-" pour couper)
+    schedule: ${FG_BACKUP_SCHEDULE:0 30 19 * * *}
+    keep-automatic: ${FG_BACKUP_KEEP:14}
+    # Copie de chaque sauvegarde automatique (cle USB laissee branchee, disque externe, partage reseau)
+    mirror-directory: ${FG_BACKUP_MIRROR:}

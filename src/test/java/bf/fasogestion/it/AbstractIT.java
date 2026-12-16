@@ -42,6 +42,11 @@ public abstract class AbstractIT {
         r.add("spring.datasource.password", () -> ItDatabase.API_PW);
         r.add("spring.flyway.user", () -> ItDatabase.OWNER);
         r.add("spring.flyway.password", () -> ItDatabase.OWNER_PW);
+        // sauvegardes : dossier jetable, pas de planification, base de test a plusieurs entreprises
+        r.add("fasogestion.backup.directory", () -> "target/it-sauvegardes");
+        r.add("fasogestion.backup.schedule", () -> "-");
+        r.add("fasogestion.backup.allow-multiple-companies", () -> "true");
+        r.add("fasogestion.backup.keep-automatic", () -> "2");
     }
 
     @LocalServerPort protected int port;
@@ -178,7 +183,8 @@ public abstract class AbstractIT {
         HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
         // diagnostic : les reponses d'erreur apparaissent dans le journal du test
         if (r.statusCode() >= 400) System.out.println("HTTP " + r.statusCode() + " " + req.method() + " " + req.uri().getPath() + " -> " + r.body());
-        JsonNode body = r.body() == null || r.body().isBlank() ? null : json.readTree(r.body());
+        String b = r.body() == null ? "" : r.body().strip();
+        JsonNode body = b.startsWith("{") || b.startsWith("[") ? json.readTree(b) : null;
         return new Http(r.statusCode(), body, r);
     }
 }

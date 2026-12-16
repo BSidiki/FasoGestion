@@ -23,6 +23,22 @@ export class Api {
   put<T>(path: string, body: unknown): Observable<T> {
     return this.http.put<T>('/api' + path, body);
   }
+
+  delete(path: string): Observable<void> {
+    return this.http.delete<void>('/api' + path);
+  }
+
+  /** Envoi d'un fichier (multipart/form-data, champ "file"). */
+  upload<T>(path: string, file: File): Observable<T> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<T>('/api' + path, form);
+  }
+
+  /** Telechargement d'un fichier avec le jeton (un simple lien n'enverrait pas l'en-tete Authorization). */
+  download(path: string): Observable<Blob> {
+    return this.http.get('/api' + path, { responseType: 'blob' });
+  }
 }
 
 function toParams(params?: Params): HttpParams {
