@@ -67,7 +67,13 @@ public class TokenService {
             new SecureRandom().nextBytes(b);
             return b;
         }
-        byte[] b = Base64.getDecoder().decode(configured.trim());
+        byte[] b;
+        try {
+            b = Base64.getDecoder().decode(configured.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("fasogestion.security.jwt-secret n'est pas du Base64 valide. Generer une "
+                    + "cle avec : openssl rand -base64 32 (ou laisser vide en developpement)", e);
+        }
         if (b.length < 32) {
             throw new IllegalStateException("fasogestion.security.jwt-secret doit contenir au moins 32 octets (Base64)");
         }

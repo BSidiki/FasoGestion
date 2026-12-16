@@ -18,17 +18,35 @@ Spring Boot 4.2, Java 21, PostgreSQL 16, Flyway. Le contrat entre l'application 
 | `docs/premier_administrateur.sql` | Création d'une entreprise et de son premier administrateur |
 
 ## Lancer l'application
+
+### Premier démarrage sur un poste (Windows ou Linux), pas à pas
+1. **Partir du clone git à jour**, pas d'une copie téléchargée en .zip : `git clone https://github.com/BSidiki/FasoGestion.git`
+   puis, les fois suivantes, `git pull` dans ce même dossier. C'est **ce dossier-là** (celui qui contient `pom.xml`) qu'il
+   faut ouvrir dans l'IDE et depuis lequel il faut lancer Maven.
+2. **Créer les comptes PostgreSQL, une seule fois**, en tant que `postgres`, en choisissant deux mots de passe :
+   ```bash
+   psql -U postgres -v owner_pw="'motdepasse1'" -v api_pw="'motdepasse2'" -f docs/install_roles.sql
+   ```
+   Le script crée `fasogestion_owner` (Flyway), `fasogestion_api` (application), le rôle `fasogestion_app` et la base
+   `fasogestion`. Sous Windows, `psql` se trouve dans `C:\Program Files\PostgreSQL\16\bin` (ou ajouter ce dossier au PATH).
+3. **Créer `application-local.yml` à côté de `pom.xml`** en copiant `docs/application-local.example.yml`, puis remplacer
+   les **deux** `changer-moi` : `spring.datasource.password` = mot de passe de `fasogestion_api`,
+   `spring.flyway.password` = mot de passe de `fasogestion_owner`. Ne pas y mettre le compte `postgres` : un
+   superutilisateur contourne les droits posés par V5. Sous Windows, vérifier que le Bloc-notes n'a pas ajouté `.txt`.
+4. **Lancer** depuis ce même dossier : `mvn spring-boot:run`. Flyway applique les migrations avec `fasogestion_owner`,
+   puis l'application se connecte avec `fasogestion_api`.
+
+Si la connexion échoue, le démarrage affiche un message « APPLICATION FAILED TO START » qui dit quel compte a échoué,
+dans quel dossier l'application a cherché `application-local.yml` et si elle l'a trouvé.
+
+### Sans fichier local (serveur, script)
 ```bash
-psql -U postgres -v owner_pw="'motdepasse1'" -v api_pw="'motdepasse2'" -f docs/install_roles.sql
 FG_DB_URL=jdbc:postgresql://localhost:5432/fasogestion \
 FG_DB_USER=fasogestion_api FG_DB_PASSWORD=motdepasse2 \
 FG_DB_OWNER=fasogestion_owner FG_DB_OWNER_PASSWORD=motdepasse1 \
 FG_JWT_SECRET=$(openssl rand -base64 32) \
 mvn spring-boot:run
 ```
-Flyway applique V1 à V7 au démarrage avec le compte propriétaire, puis l'application se connecte avec `fasogestion_api`.
-
-Depuis l'IDE, sans variables d'environnement : copier `docs/application-local.example.yml` en `./application-local.yml` (ignoré par git) et y mettre les mots de passe du poste. Ne jamais lancer l'application avec le compte `postgres` : un superutilisateur contourne les droits posés par V5.
 
 ## Tests
 ```bash
