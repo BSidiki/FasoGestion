@@ -39,6 +39,12 @@ public class StockController {
         return service.locations(user);
     }
 
+    /** Boutiques accessibles a l'utilisateur (ecran de vente, caisse, depenses). */
+    @GetMapping("/store-locations")
+    public List<StockService.StoreLocationView> storeLocations(CurrentUser user) {
+        return service.storeLocations(user);
+    }
+
     @GetMapping("/stock")
     @PreAuthorize("hasAuthority('STOCK_READ')")
     public PageResult<BalanceView> balances(CurrentUser user, @RequestParam(required = false) UUID stockLocationId,

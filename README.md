@@ -1,7 +1,18 @@
-# FasoGestion backend (étapes 3 à 5)
+# FasoGestion (backend étapes 3 à 5, interface étape 6)
 
 Spring Boot 4.2, Java 21, PostgreSQL 16, Flyway. Le contrat entre l'application et la base est décrit dans
 [docs/CONTRAT_SPRING_POSTGRESQL.md](docs/CONTRAT_SPRING_POSTGRESQL.md).
+
+## Interface web (Angular)
+L'interface se trouve dans [`frontend/`](frontend/). Guide de lancement sous Windows, commandes PowerShell comprises,
+et utilisation depuis un téléphone sur le Wi-Fi de la boutique : [frontend/README.md](frontend/README.md).
+En résumé, backend démarré, dans une deuxième fenêtre PowerShell :
+```powershell
+cd frontend
+npm install      # une seule fois, Internet nécessaire
+npm start        # puis ouvrir http://localhost:4200
+```
+Écrans et choix techniques : [docs/ETAPE6_ANGULAR.md](docs/ETAPE6_ANGULAR.md).
 
 ## Structure
 | Paquet | Rôle |
@@ -16,6 +27,7 @@ Spring Boot 4.2, Java 21, PostgreSQL 16, Flyway. Le contrat entre l'application 
 | `database/` | Pack SQL de référence : migrations V1 à V7, tests SQL (`tests/run_all.sh`), `RAPPORT.md` |
 | `docs/install_roles.sql` | Création des comptes `fasogestion_owner`, `fasogestion_app` et `fasogestion_api` |
 | `docs/premier_administrateur.sql` | Création d'une entreprise et de son premier administrateur |
+| `frontend/` | Interface Angular (étape 6) |
 
 ## Lancer l'application
 
