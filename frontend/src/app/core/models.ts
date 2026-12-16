@@ -594,3 +594,87 @@ export interface PermissionDef {
   code: string;
   name: string;
 }
+
+// ------------------------------------------------------------ sauvegardes
+
+export type BackupKind = 'MANUAL' | 'AUTO' | 'SAFETY' | 'IMPORTED';
+
+export interface BackupCompany {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface BackupView {
+  name: string;
+  size: number;
+  createdAt: string | null;
+  kind: BackupKind;
+  label: string | null;
+  createdBy: string | null;
+  schemaVersion: string | null;
+  companies: BackupCompany[];
+  tables: number;
+  rows: number;
+  restorable: boolean;
+  problem: string | null;
+}
+
+export interface BackupOverview {
+  directory: string;
+  schedule: string;
+  scheduleText: string;
+  keepAutomatic: number;
+  keepSafety: number;
+  mirrorDirectory: string | null;
+  tools: {
+    ok: boolean;
+    pgDumpPath: string | null;
+    pgDumpVersion: string | null;
+    serverVersion: string | null;
+    message: string | null;
+  };
+  lastAutomatic: { at: string; ok: boolean; name: string | null; message: string | null } | null;
+  currentSchemaVersion: string | null;
+  backups: BackupView[];
+}
+
+export interface BackupVerifyResult {
+  name: string;
+  ok: boolean;
+  checkedAt: string;
+  tables: number;
+  rows: number;
+  message: string;
+}
+
+export interface BackupRestoreResult {
+  name: string;
+  safetyBackup: string;
+  restoredSchemaVersion: string | null;
+  currentSchemaVersion: string | null;
+  migrated: boolean;
+  tables: number;
+  rows: number;
+}
+
+export interface BackupDrive {
+  path: string;
+  label: string;
+  fileSystem: string;
+  freeBytes: number;
+  totalBytes: number;
+  removable: boolean;
+}
+
+export interface ExternalBackup {
+  path: string;
+  name: string;
+  size: number;
+  createdAt: string | null;
+  kind: BackupKind | null;
+  label: string | null;
+  companies: BackupCompany[];
+  sameCompany: boolean;
+  problem: string | null;
+}

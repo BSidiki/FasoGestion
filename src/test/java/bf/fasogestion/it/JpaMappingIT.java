@@ -143,7 +143,10 @@ class JpaMappingIT extends AbstractIT {
                 Set<String> db = new TreeSet<>();
                 // seule la partie qui suit "(col)::text = ANY" concerne cette colonne
                 String part = def.substring(def.indexOf("(" + col + ")::text = ANY"));
-                part = part.substring(0, part.indexOf("::text[]"));
+                // jusqu'a la fin du tableau ; deux ecritures possibles : celle de CREATE TABLE
+                // (ARRAY['A'::character varying])::text[] et celle relue apres pg_dump/restauration
+                // ARRAY[('A'::character varying)::text] (meme contrainte, affichage different)
+                part = part.substring(0, part.indexOf(']'));
                 Matcher m = values.matcher(part);
                 while (m.find()) db.add(m.group(1));
                 Set<String> java = new TreeSet<>();
