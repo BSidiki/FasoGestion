@@ -58,3 +58,7 @@ fasogestion:
     token-ttl: ${FG_TOKEN_TTL:12h}
     # Origines autorisees pour Angular en developpement, separees par des virgules (ex. http://localhost:4200)
     cors-origins: ${FG_CORS_ORIGINS:}
+  license:
+    # Cle PUBLIQUE de l'editeur (contenu de editeur-cle-publique.txt, voir docs/LICENCE.md) : elle verifie les cles
+    # de licence hors ligne. Vide : cle de TEST du depot (tools/licence/test), a remplacer avant tout client.
+    public-key: ${FG_LICENSE_PUBLIC_KEY:}

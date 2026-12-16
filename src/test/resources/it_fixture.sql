@@ -83,3 +83,10 @@ INSERT INTO user_roles(store_id,user_id,role_id) VALUES
  (pg_temp.id('SX'),pg_temp.id('SX_admin'),pg_temp.id('RX_ADMIN'));
 INSERT INTO suppliers(id,store_id,code,name) VALUES (pg_temp.id('F1'),pg_temp.id('S1'),'F1','Grossiste Sankara');
 -- les mots de passe (BCrypt) sont poses par ItDatabase apres ce script : voir ItDatabase.PASSWORD
+
+-- ===== SL : entreprise qui vient d'etre installee, sans licence (activation par cle, V9) =====
+INSERT INTO stores(id,code,name) VALUES (pg_temp.id('SL'),'SL','Boutique a activer');
+INSERT INTO users(id,store_id,username,password_hash) VALUES (pg_temp.id('SL_admin'),pg_temp.id('SL'),'admin','x');
+INSERT INTO roles(id,store_id,code,name,system_role) VALUES (pg_temp.id('RL_ADMIN'),pg_temp.id('SL'),'ADMIN','Administrateur',true);
+INSERT INTO role_permissions(role_id,permission_id) SELECT pg_temp.id('RL_ADMIN'), id FROM permissions;
+INSERT INTO user_roles(store_id,user_id,role_id) VALUES (pg_temp.id('SL'),pg_temp.id('SL_admin'),pg_temp.id('RL_ADMIN'));

@@ -7,7 +7,8 @@
 --   psql -U fasogestion_owner -d fasogestion \
 --        -v code="'WK'" -v nom="'Alimentation Wend-Konta'" -v login="'admin'" \
 --        -v hash="'\$2y\$10\$....'" -f docs/premier_administrateur.sql
--- Ensuite : enregistrer la licence (table subscriptions) pour debloquer catalogue et ventes.
+-- Ensuite : se connecter, ouvrir le menu Administration > Licence, envoyer le code d'installation a l'editeur
+-- et coller la cle recue (voir docs/LICENCE.md). Sans licence, catalogue et ventes restent bloques.
 \set ON_ERROR_STOP 1
 BEGIN;
 INSERT INTO stores(code, name) VALUES (:code, :nom);

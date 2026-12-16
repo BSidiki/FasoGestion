@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { FORMAT_PIPES } from '../../core/format';
@@ -8,7 +9,7 @@ import { RefData } from '../../core/refdata';
 
 @Component({
   selector: 'fg-account',
-  imports: [FormsModule, ...FORMAT_PIPES],
+  imports: [FormsModule, RouterLink, ...FORMAT_PIPES],
   template: `
     <h1>Mon compte</h1>
     <div class="two-cols">
@@ -23,6 +24,7 @@ import { RefData } from '../../core/refdata';
             <div><span>Utilisateurs max.</span><strong>{{ l.maxUsers ?? 'illimité' }}</strong></div>
             <div><span>Boutiques max.</span><strong>{{ l.maxLocations ?? 'illimité' }}</strong></div>
           </div>
+          <p><a routerLink="/licence">Voir la licence ou enregistrer une clé</a></p>
         } @else {
           <p class="muted">Chargement…</p>
         }
