@@ -4,42 +4,45 @@ import { Api } from '../../core/api';
 import { FORMAT_PIPES, fcfa, qty } from '../../core/format';
 import { Dashboard, DayPoint } from './report-models';
 import { ScopeFilter } from './scope-filter';
+import { Icon } from '../../shared/icon';
 
 /** Tableau de bord d'accueil (permission REPORT_READ). Toutes les données en une requête. */
 @Component({
   selector: 'fg-dashboard',
-  imports: [RouterLink, ScopeFilter, ...FORMAT_PIPES],
+  imports: [RouterLink, ScopeFilter, Icon, ...FORMAT_PIPES],
   template: `
     <div class="filters card dash-filters">
       <fg-scope-filter [(storeLocationId)]="store" [(stockLocationId)]="depot" (changed)="load()" />
       <span class="spacer"></span>
-      <button type="button" class="btn" (click)="load()" [disabled]="loading()">Actualiser</button>
-      <a routerLink="/rapports" class="btn">Rapports détaillés</a>
+      <button type="button" class="btn" (click)="load()" [disabled]="loading()"><fg-icon name="refresh" [size]="18" />Actualiser</button>
+      <a routerLink="/rapports" class="btn"><fg-icon name="chart" [size]="18" />Rapports détaillés</a>
     </div>
 
     @if (error()) { <div class="banner error">{{ error() }}</div> }
 
     @if (data(); as d) {
       <div class="tiles kpis">
-        <a class="tile" routerLink="/rapports" [queryParams]="{ onglet: 'ventes', du: d.today, au: d.today }">
-          <span class="tile-label">Aujourd'hui</span>
+        <a class="tile tile-hero" routerLink="/rapports" [queryParams]="{ onglet: 'ventes', du: d.today, au: d.today }">
+          <span class="tile-label"><span class="tile-icon"><fg-icon name="cart" [size]="18" /></span>Aujourd'hui</span>
           <span class="tile-value">{{ d.todaySales.netRevenue | fcfa }}</span>
-          <span class="muted">{{ d.todaySales.salesCount }} vente{{ d.todaySales.salesCount > 1 ? 's' : '' }} · marge {{ d.todaySales.margin | fcfa }}</span>
-          <span class="small-text" [class.ok]="trend() > 0" [class.danger]="trend() < 0">{{ trendText() }}</span>
+          <span class="tile-sub">{{ d.todaySales.salesCount }} vente{{ d.todaySales.salesCount > 1 ? 's' : '' }} · marge {{ d.todaySales.margin | fcfa }}</span>
+          <span class="trend" [class.up]="trend() > 0" [class.down]="trend() < 0">
+            @if (trend() !== 0) { <fg-icon [name]="trend() > 0 ? 'trend-up' : 'trend-down'" [size]="14" [stroke]="2.4" /> }{{ trendText() }}
+          </span>
         </a>
         <a class="tile" routerLink="/rapports" [queryParams]="{ onglet: 'ventes' }">
-          <span class="tile-label">Cette semaine</span>
+          <span class="tile-label"><span class="tile-icon c-blue"><fg-icon name="calendar" [size]="18" /></span>Cette semaine</span>
           <span class="tile-value">{{ d.weekSales.netRevenue | fcfa }}</span>
           <span class="muted">{{ d.weekSales.salesCount }} ventes · marge {{ d.weekSales.margin | fcfa }}</span>
         </a>
         <a class="tile" routerLink="/rapports" [queryParams]="{ onglet: 'ventes' }">
-          <span class="tile-label">Ce mois</span>
+          <span class="tile-label"><span class="tile-icon c-violet"><fg-icon name="chart" [size]="18" /></span>Ce mois</span>
           <span class="tile-value">{{ d.monthSales.netRevenue | fcfa }}</span>
           <span class="muted">marge {{ d.monthSales.margin | fcfa }}@if (d.monthSales.marginRate !== null) { ({{ d.monthSales.marginRate }} %)}</span>
           <span class="muted small-text">dont à crédit {{ d.monthSales.creditAmount | fcfa }}</span>
         </a>
         <a class="tile" routerLink="/rapports" [queryParams]="{ onglet: 'depenses' }">
-          <span class="tile-label">Dépenses du mois</span>
+          <span class="tile-label"><span class="tile-icon c-rose"><fg-icon name="banknote" [size]="18" /></span>Dépenses du mois</span>
           <span class="tile-value">{{ d.monthExpenses | fcfa }}</span>
           <span class="muted">marge du mois − dépenses : <strong [class.danger]="d.monthSales.margin - d.monthExpenses < 0">{{ d.monthSales.margin - d.monthExpenses | fcfa }}</strong></span>
         </a>
@@ -117,8 +120,8 @@ import { ScopeFilter } from './scope-filter';
             <a routerLink="/rapports" [queryParams]="{ onglet: 'dettes' }" class="small-text">Tout voir</a>
           </div>
           <div class="kv">
-            <div><span>Les clients vous doivent</span><strong>{{ d.customerDebts.total | fcfa }}</strong><span>{{ d.customerDebts.count }} client(s)</span></div>
-            <div><span>Vous devez aux fournisseurs</span><strong>{{ d.supplierDebts.total | fcfa }}</strong><span>{{ d.supplierDebts.count }} fournisseur(s)</span></div>
+            <div class="kv-box in"><span>Les clients vous doivent</span><strong>{{ d.customerDebts.total | fcfa }}</strong><span>{{ d.customerDebts.count }} client(s)</span></div>
+            <div class="kv-box out"><span>Vous devez aux fournisseurs</span><strong>{{ d.supplierDebts.total | fcfa }}</strong><span>{{ d.supplierDebts.count }} fournisseur(s)</span></div>
           </div>
           <ul class="plain">
             @for (c of d.topDebtors; track c.id) {
@@ -138,9 +141,9 @@ import { ScopeFilter } from './scope-filter';
               <li [class.inactive]="!r.active">
                 <strong>{{ r.name }}</strong>&nbsp;<span class="muted">({{ r.storeLocationName }})</span> :
                 @if (r.openSessionId) {
-                  <span class="ok">ouverte</span>, espèces attendues <strong>{{ r.expectedCash | fcfa }}</strong>
+                  <span class="pill ok-pill">ouverte</span> espèces attendues <strong>{{ r.expectedCash | fcfa }}</strong>
                 } @else {
-                  <span class="muted">fermée</span>
+                  <span class="pill">fermée</span>
                   @if (r.lastDifference !== null && r.lastDifference !== 0) {
                     <span class="small-text" [class.danger]="r.lastDifference < 0"> · écart à la dernière clôture {{ r.lastDifference | fcfa }}</span>
                   }
