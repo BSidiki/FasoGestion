@@ -1,0 +1,24 @@
+<!-- Service Windows du serveur FasoGestion (WinSW 2). Installe a cote de FasoGestion.exe (WinSW renomme)
+     dans le dossier du programme ; les donnees et la configuration sont dans %ProgramData%\FasoGestion. -->
+<service>
+  <id>FasoGestion</id>
+  <name>FasoGestion</name>
+  <description>Serveur de gestion commerciale FasoGestion (interface sur http://ce-poste:8080).</description>
+  <executable>%BASE%\java\bin\java.exe</executable>
+  <arguments>-Xms128m -Xmx768m -Dfile.encoding=UTF-8 -jar "%BASE%\fasogestion.jar"</arguments>
+  <workingdirectory>%ProgramData%\FasoGestion</workingdirectory>
+  <depend>FasoGestionBase</depend>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <!-- si la base n'est pas encore prete au demarrage de Windows, on reessaie -->
+  <onfailure action="restart" delay="15 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>30 sec</stoptimeout>
+  <logpath>%ProgramData%\FasoGestion\journaux</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

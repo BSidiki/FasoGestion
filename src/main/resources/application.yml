@@ -48,6 +48,8 @@ spring:
     problemdetails:
       enabled: true
 server:
+  # 8080 par defaut ; l'installateur Windows l'ecrit dans application-local.yml
+  port: ${FG_PORT:8080}
   error:
     include-stacktrace: never
 fasogestion:

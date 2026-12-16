@@ -29,7 +29,8 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>POST /api/auth/login est le seul point d'entree public ; il renvoie un jeton Bearer ;</li>
  *   <li>toute autre requete exige un jeton valide (Authorization: Bearer ...), sans session serveur ;</li>
  *   <li>les permissions de la base (PRODUCT_READ, SALE_VALIDATE...) sont controlees par @PreAuthorize ;</li>
- *   <li>401 et 403 sont renvoyes en application/problem+json, comme les autres erreurs du contrat.</li>
+ *   <li>401 et 403 sont renvoyes en application/problem+json, comme les autres erreurs du contrat ;</li>
+ *   <li>hors de /api, seules les lectures (GET) sont permises : ce sont les fichiers de l'interface.</li>
  * </ul>
  */
 @Configuration
@@ -48,7 +49,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**").authenticated()
+                        // interface Angular embarquee (classpath:/static) : fichiers publics, en lecture seule
+                        .requestMatchers(HttpMethod.GET, "/**").permitAll()
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(converter))
                         .authenticationEntryPoint((req, res, ex) -> problem(json, res, 401, "UNAUTHENTICATED",
