@@ -1,0 +1,10 @@
+# Copier ce fichier en ./application-local.yml (a la racine du projet, ignore par git)
+# pour lancer l'application depuis l'IDE sans variables d'environnement.
+# Ne jamais commiter de vrai mot de passe.
+spring:
+  datasource:
+    username: fasogestion_api
+    password: changer-moi
+  flyway:
+    user: fasogestion_owner
+    password: changer-moi

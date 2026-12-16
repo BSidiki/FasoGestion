@@ -5,10 +5,14 @@
 spring:
   application:
     name: fasogestion
+  config:
+    # Reglages propres au poste de developpement (mots de passe...), jamais commites :
+    # copier docs/application-local.example.yml en ./application-local.yml.
+    import: optional:file:./application-local.yml
   datasource:
     url: ${FG_DB_URL:jdbc:postgresql://localhost:5432/fasogestion}
-    username: ${FG_DB_USER:postgres}
-    password: ${FG_DB_PASSWORD:admin}
+    username: ${FG_DB_USER:fasogestion_api}
+    password: ${FG_DB_PASSWORD:}
     hikari:
       pool-name: fasogestion
       maximum-pool-size: ${FG_DB_POOL_SIZE:10}

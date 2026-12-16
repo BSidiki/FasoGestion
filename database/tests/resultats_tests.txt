@@ -1,0 +1,196 @@
+migration V1__create_schema.sql : OK
+migration V2__indexes_and_constraints.sql : OK
+migration V3__seed_reference_data.sql : OK
+migration V4__business_rules.sql : OK
+migration V5__missing_rules_and_security.sql : OK
+migration V6__license_policy.sql : OK
+== 10_integrity.sql
+PASS [conditionnement] ligne de vente: conditionnement Huile sur produit Riz refuse  -> refuse: 23503 insert or update on table "sale_items" violates foreign key constraint "sale_items_store_id_product_id_product_unit_id_fkey"
+PASS [conditionnement] ligne d achat: conditionnement d un autre produit refuse  -> refuse: 23503 insert or update on table "purchase_items" violates foreign key constraint "purchase_items_store_id_product_id_product_unit_id_fkey"
+PASS [conditionnement] unite de base differente de products.base_unit_id refusee  -> refuse: FG004 Le conditionnement de base doit utiliser l'unite de base du produit
+PASS [conditionnement] conditionnement de base avec facteur <> 1 refuse  -> refuse: 23514 new row for relation "product_units" violates check constraint "product_units_check1"
+PASS [conditionnement] deux conditionnements de base pour un produit refuses  -> refuse: FG004 Le conditionnement de base doit utiliser l'unite de base du produit
+PASS [conditionnement] conditionnement d une autre entreprise refuse  -> refuse: 23503 insert or update on table "sale_items" violates foreign key constraint "sale_items_store_id_product_id_product_unit_id_fkey"
+PASS [conditionnement] base_quantity recalculee (2 sacs = 50 kg, facteur fige 25) 
+PASS [conditionnement] line_total incoherent refuse  -> refuse: 23514 new row for relation "sale_items" violates check constraint "sale_items_check3"
+PASS [cles] retour: ligne d une autre vente refusee  -> refuse: 23503 insert or update on table "sales_return_items" violates foreign key constraint "sales_return_items_store_id_sale_id_sale_item_id_fkey"
+PASS [cles] vente referencant un client d une autre entreprise refusee  -> refuse: 23503 insert or update on table "sales" violates foreign key constraint "sales_store_id_customer_id_fkey"
+PASS [cles] categorie parente d elle-meme refusee  -> refuse: FG010 La categorie ne peut pas etre rangee sous l'une de ses sous-categories
+PASS [cles] mouvement SALE_EXIT positif / sans piece refuse  -> refuse: 23514 new row for relation "stock_movements" violates check constraint "stock_movements_check3"
+PASS [cles] code-barres en double dans une entreprise refuse  -> refuse: 23505 duplicate key value violates unique constraint "ux_products_barcode"
+PASS [cles] total vente <> sous-total - remise refuse  -> refuse: 23514 new row for relation "sales" violates check constraint "sales_check2"
+PASS [multi-sites] vente PV2 sortant du depot D1 (non rattache a PV2) refusee  -> refuse: 23503 insert or update on table "sales" violates foreign key constraint "sales_store_id_store_location_id_stock_location_id_fkey"
+PASS [multi-sites] vente PV1 depuis le magasin central D3 (rattache) acceptee 
+PASS [multi-sites] vente S1 sur un depot de S2 refusee  -> refuse: 23503 insert or update on table "sales" violates foreign key constraint "sales_store_id_stock_location_id_fkey"
+PASS [multi-sites] deux depots par defaut pour une boutique refuses  -> refuse: 23505 duplicate key value violates unique constraint "ux_store_location_stock_one_default"
+PASS [multi-sites] deux boutiques par defaut refusees  -> refuse: 23505 duplicate key value violates unique constraint "ux_store_locations_one_default"
+PASS [multi-sites] transfert vers un depot d une autre entreprise refuse  -> refuse: 23503 insert or update on table "stock_transfers" violates foreign key constraint "stock_transfers_store_id_destination_stock_location_id_fkey"
+PASS [multi-sites] caisse rattachee a une boutique d une autre entreprise refusee  -> refuse: 23503 insert or update on table "cash_registers" violates foreign key constraint "cash_registers_store_id_store_location_id_fkey"
+PASS [multi-sites] deux abonnements en cours refuses  -> refuse: 23505 duplicate key value violates unique constraint "ux_subscriptions_one_current"
+== 11_cump_returns.sql
+PASS [CUMP] reception partielle 4 sacs -> 100 kg a 500 F/kg  -> (100.000,500.000000)
+PASS [CUMP] achat PARTIALLY_RECEIVED 
+PASS [CUMP] sur-reception refusee (5 recus + 6 > 10 commandes)  -> refuse: FG003 Quantite recue 6.000 superieure au reste a recevoir 5.000
+PASS [CUMP] achat RECEIVED apres receptions 4 + 1 + 5 
+PASS [CUMP] reception sur un achat deja RECEIVED refusee  -> refuse: FG002 Achat A1 : reception impossible (statut RECEIVED)
+PASS [CUMP] double validation d une reception refusee  -> refuse: FG002 Reception A1-R1 deja VALIDATED
+PASS [CUMP] modification d une ligne d achat recue refusee  -> refuse: FG006 Ligne d'un achat RECEIVED non modifiable
+PASS [CUMP] entree 125 kg a 600 : CUMP = (250x500 + 125x600)/375 = 533,333333  -> (375.000,533.333333)
+PASS [CUMP] vente 80 kg : sortie au CUMP, CUMP inchange  -> (295.000,533.333333)
+PASS [CUMP] cout fige sur les lignes vendues = CUMP 
+PASS [CUMP] mouvement SALE_EXIT valorise 50 kg x 533,333333 
+PASS [ventes] vente a credit sans client refusee (controle de fin de transaction)  -> refuse: FG007 Vente V-2026-000002 : reste a payer 650.00 sans client (credit interdit au client de passage)
+PASS [ventes] vente sans ligne refusee  -> refuse: FG005 Vente sans ligne
+PASS [ventes] vente au-dela du stock refusee (stock insuffisant)  -> refuse: FG001 Stock insuffisant pour le produit a828a24b-3c8a-9f81-7820-fea0d221dd1c (disponible 295.000, demande 300.000)
+PASS [ventes] stock intact apres echec 
+PASS [ventes] vendeur PV2 ne peut pas valider une vente de PV1  -> refuse: FG004 Utilisateur non autorise sur cette boutique
+PASS [ventes] ligne d une vente validee non modifiable  -> refuse: FG006 Ligne d'une vente VALIDATED non modifiable
+PASS [ventes] journal de stock non modifiable  -> refuse: FG006 Le journal des mouvements de stock est en ajout seul (utiliser un mouvement REVERSAL)
+PASS [CUMP] entree 75 kg a 550 : CUMP = (295xCUMP + 75x550)/370  -> (370.000,536.711711)
+PASS [retours] base_quantity du retour calculee avec le facteur fige (1 sac = 25 kg) 
+PASS [CUMP] retour 1 sac reintegre au cout de la vente, CUMP recalcule  -> (395.000,536.497890)
+PASS [retours] vente PARTIALLY_RETURNED 
+PASS [retours] retour non remis en stock (produit abime) : pas de mouvement, stock inchange 
+PASS [retours] ligne sac totalement retournee (2/2) 
+PASS [retours] 3e sac retourne alors que 2 vendus : refuse  -> refuse: FG003 Quantite retournee 1.000 superieure au reste retournable 0.000 (ligne d081dfde-b7e1-db4e-6272-2851bf54d31e)
+PASS [retours] remboursement superieur au montant de la ligne refuse  -> refuse: FG003 Remboursement cumule 19501.00 superieur au montant de la ligne 19500.00
+PASS [retours] retour 10 kg sur 30 : toujours PARTIALLY_RETURNED 
+PASS [retours] tout retourne : vente RETURNED 
+PASS [retours] retour sur une vente deja totalement retournee refuse  -> refuse: FG002 Impossible de retourner une vente RETURNED
+PASS [retours] reintegration dans un depot non rattache a la boutique refusee  -> refuse: FG004 Le depot de reintegration n'est pas rattache a la boutique de la vente
+PASS [CUMP] transfert 100 kg : CUMP du depot destination = CUMP source 
+PASS [CUMP] les CUMP sont tenus par depot (D3 change, D1 inchange) 
+PASS [CUMP] inventaire -10 kg : stock ajuste, CUMP inchange 
+PASS [CUMP] depot vide puis entree a 480 : CUMP = 480 
+PASS [CUMP] pour chaque (depot, produit) : somme des mouvements = stock 
+== 12_payments.sql
+PASS [paiements] encaissement Orange Money de 4 000 du client C1 alloue a sa vente 
+PASS [paiements] paiement du client C2 alloue a la vente de C1 refuse  -> refuse: FG004 Le paiement doit etre un encaissement du client de la vente
+PASS [paiements] allocations superieures au montant du paiement refusees  -> refuse: FG003 Allocations 5500.00 superieures au montant du paiement 5000.00
+PASS [paiements] allocations superieures au total de la vente refusees (4 000 + 3 000 > 6 500)  -> refuse: FG003 Allocations 7000.00 superieures au total du document 6500.00
+PASS [paiements] encaissement client alloue a un achat fournisseur refuse  -> refuse: FG004 Le paiement doit etre un decaissement vers le fournisseur de l'achat
+== 13_payments_cash.sql
+PASS [paiements] exemple : total 25 000, encaisse 15 000, reste a payer 10 000 
+PASS [paiements] exemple : detail par moyen = especes 10 000 + Orange Money 5 000 
+PASS [caisse] exemple : la caisse physique n'augmente que de 10 000 (5 000 + 10 000 = 15 000 attendus) 
+PASS [caisse] exemple : aucun mouvement de caisse pour le paiement Orange Money 
+PASS [paiements] modification directe de sales.amount_paid refusee  -> refuse: FG006 amount_paid est calcule a partir des paiements : enregistrer un paiement
+PASS [paiements] vente creee avec amount_paid deja renseigne refusee  -> refuse: FG006 amount_paid est calcule a partir des paiements : enregistrer un paiement
+PASS [paiements] reste regle par Moov Money : reste a payer 0, caisse inchangee 
+PASS [paiements] paiement au-dela du total de la vente refuse  -> refuse: FG003 Allocations 25001.00 superieures au total du document 25000.00
+PASS [paiements] annulation du paiement Orange Money : encaisse 20 000, reste 5 000, caisse inchangee 
+PASS [caisse] annulation du paiement especes : contre-passation, caisse revenue a 5 000 
+PASS [caisse] mouvement de caisse rattache a un paiement Mobile Money refuse  -> refuse: FG004 Seuls les paiements en especes entrent dans la caisse (paiement MOOV_MONEY)
+PASS [caisse] entree de caisse "vente" sans paiement refusee  -> refuse: FG004 Un mouvement de caisse SALE doit provenir d'un paiement
+PASS [caisse] paiement especes sans session de caisse refuse  -> refuse: FG004 Paiement en especes : session de caisse obligatoire
+PASS [caisse] especes d'une vente PV1 encaissees dans la caisse de PV2 refusees  -> refuse: FG004 La caisse n'appartient pas a la boutique de la vente
+PASS [caisse] Mobile Money passe avec une session de caisse refuse  -> refuse: FG004 Paiement ORANGE_MONEY : ne passe pas par la caisse physique
+PASS [paiements] client de passage qui paie tout en especes : accepte 
+PASS [paiements] client de passage qui ne paie qu'une partie : refuse a la validation de la transaction  -> refuse: FG007 Vente V-2026-000005 : reste a payer 300.00 sans client (credit interdit au client de passage)
+PASS [paiements] virement de 50 000 au fournisseur : achat A2 (75 000) paye 50 000, reste 25 000 
+== 14_v5_rules.sql
+PASS [annulation] vente validee annulee : 60 kg remis en stock, CUMP inchange  -> (483.000,519.522178) -> (483.000,519.522178)
+PASS [annulation] un mouvement REVERSAL par ligne, au cout fige de la vente 
+PASS [annulation] statut CANCELLED avec auteur, date et motif 
+PASS [annulation] double annulation refusee  -> refuse: FG002 Vente V-2026-000005 : annulation impossible (statut CANCELLED), passer par un retour
+PASS [annulation] motif obligatoire  -> refuse: FG005 Motif d'annulation obligatoire
+PASS [annulation] vente deja retournee : annulation refusee (passer par un retour)  -> refuse: FG002 Vente V-2026-000001 : annulation impossible (statut RETURNED), passer par un retour
+PASS [annulation] brouillon annule sans mouvement de stock 
+PASS [annulation] vente payee : annulation refusee sans annuler les paiements  -> refuse: FG002 Vente V-2026-000007 : des paiements y sont alloues, les annuler d'abord
+PASS [annulation] avec annulation des paiements : especes contre-passees, caisse revenue au niveau initial 
+PASS [credit] encours 20 000 / plafond 30 000 : accepte, credit disponible 10 000 
+PASS [credit] 2e vente de 15 000 a credit : plafond depasse (35 000 > 30 000)  -> refuse: FG008 Plafond de credit depasse : encours 35000.00 pour un plafond de 30000.00 (vente V-2026-000009)
+PASS [credit] meme vente avec 5 000 payes au comptoir : encours 30 000, accepte 
+PASS [credit] client a plafond 0 : aucun credit  -> refuse: FG008 Plafond de credit depasse : encours 1000.00 pour un plafond de 0.00 (vente V-2026-000010)
+PASS [credit] client a plafond 0 qui paie comptant : accepte 
+PASS [abonnement] passer en ESSENTIEL (1 boutique max) avec 2 boutiques actives : refuse  -> refuse: FG009 Formule ESSENTIEL : 1 boutiques actives maximum (2 demandees)
+PASS [abonnement] formule PRO : 3e boutique acceptee 
+PASS [abonnement] formule PRO : 4e boutique refusee  -> refuse: FG009 Formule PRO : 3 boutiques actives maximum (4 demandees)
+PASS [abonnement] formule PRO : utilisateurs 3 a 5 acceptes 
+PASS [abonnement] formule PRO : 6e utilisateur refuse  -> refuse: FG009 Formule PRO : 5 utilisateurs actifs maximum (6 demandes)
+PASS [abonnement] desactiver un utilisateur libere une place 
+PASS [abonnement] reactiver un utilisateur au-dela de la limite refuse  -> refuse: FG009 Formule PRO : 5 utilisateurs actifs maximum (6 demandes)
+PASS [abonnement] passage a la formule MULTI : limites levees 
+PASS [abonnement] retour a ESSENTIEL avec 4 boutiques refuse  -> refuse: FG009 Formule ESSENTIEL : 2 utilisateurs actifs maximum (5 demandes)
+PASS [abonnement] plan MULTI : credit client et caisse inclus 
+PASS [categories] A -> B -> C puis A sous C : cycle refuse  -> refuse: FG010 La categorie ne peut pas etre rangee sous l'une de ses sous-categories
+PASS [categories] A sous B (son enfant direct) refuse  -> refuse: FG010 La categorie ne peut pas etre rangee sous l'une de ses sous-categories
+PASS [categories] deplacer C sous A (pas de cycle) accepte 
+PASS [retour arriere] vente a 2 lignes dont la 2e en rupture : refusee  -> refuse: FG001 Stock insuffisant pour le produit 02547d68-5b49-0bf7-261c-31e038ffe084 (disponible 0.000, demande 100000.000)
+PASS [retour arriere] aucun effet partiel : stock riz, CUMP et journal inchanges, vente toujours DRAFT 
+PASS [retour arriere] vente validee puis paiement refuse (caisse d'une autre boutique) : tout est annule  -> refuse: FG004 La caisse n'appartient pas a la boutique de la vente
+PASS [retour arriere] apres l'echec du checkout : vente DRAFT, aucun paiement, stock et journal inchanges 
+== 15_security.sql
+PASS [droits] les tests tournent bien sous fasogestion_app (ni superutilisateur, ni proprietaire) 
+PASS [droits] parcours vente complet : brouillon, lignes, encaissement Orange Money 
+PASS [droits] parcours achat complet : brouillon, confirmation, reception validee 
+PASS [droits] stock initial via fn_stock_initial 
+PASS [droits] stock initial en double refuse (utiliser un inventaire)  -> refuse: FG002 Ce produit a deja des mouvements dans ce depot : utiliser un inventaire
+PASS [droits] perte declaree via fn_record_loss 
+PASS [droits] journal d'audit : ajout autorise 
+PASS [droits] ecrire directement dans le journal des mouvements  -> refuse: 42501 permission denied for table stock_movements
+PASS [droits] modifier un solde de stock  -> refuse: 42501 permission denied for table stock_balances
+PASS [droits] appeler le moteur interne fn_stock_apply  -> refuse: 42501 permission denied for function fn_stock_apply
+PASS [droits] valider une vente en changeant son statut (sans sortie de stock)  -> refuse: 42501 permission denied for table sales
+PASS [droits] creer une vente directement VALIDATED  -> refuse: 42501 permission denied for table sales
+PASS [droits] contourner le cache amount_paid avec set_config  -> refuse: 42501 permission denied for table sales
+PASS [droits] modifier la quantite deja retournee d'une ligne  -> refuse: 42501 permission denied for table sale_items
+PASS [droits] modifier le cout fige d'une ligne vendue  -> refuse: 42501 permission denied for table sale_items
+PASS [droits] passer un achat a RECEIVED sans reception  -> refuse: 42501 permission denied for table purchases
+PASS [droits] supprimer une vente  -> refuse: 42501 permission denied for table sales
+PASS [droits] modifier le journal d'audit  -> refuse: 42501 permission denied for table audit_logs
+PASS [droits] toucher a la numerotation des documents  -> refuse: 42501 permission denied for table document_sequences
+PASS [droits] modifier le catalogue des formules d'abonnement  -> refuse: 42501 permission denied for table subscription_plans
+PASS [droits] creer un objet dans le schema public  -> refuse: 42501 permission denied for schema public
+== 16_license.sql
+PASS [licence] etat ACTIVE 
+PASS [licence] active : creation d'un utilisateur par l'application (quota PRO) 
+PASS [licence] active : creation d'une boutique 
+PASS [licence] etat GRACE, restrictions dans 5 jours 
+PASS [licence] grace : creation d'un utilisateur refusee  -> refuse: FG011 Licence grace : operation "creer ou reactiver un utilisateur" non autorisee
+PASS [licence] grace : creation d'une boutique refusee  -> refuse: FG011 Licence grace : operation "creer ou reactiver une boutique" non autorisee
+PASS [licence] grace : vente enregistree 
+PASS [licence] grace : catalogue modifiable 
+PASS [licence] grace : modification d'un utilisateur existant (pas une creation) 
+PASS [licence] etat EXPIRED 
+PASS [licence] expiree : vente refusee  -> refuse: FG011 Licence expired : operation "enregistrer une vente" non autorisee
+PASS [licence] expiree : modification du catalogue refusee  -> refuse: FG011 Licence expired : operation "modifier le catalogue" non autorisee
+PASS [licence] expiree : nouveau produit refuse  -> refuse: FG011 Licence expired : operation "modifier le catalogue" non autorisee
+PASS [licence] expiree : reactivation d'un utilisateur refusee  -> refuse: FG011 Licence expired : operation "creer ou reactiver un utilisateur" non autorisee
+PASS [licence] expiree : consultation et export (lecture des ventes, du stock, des encours) 
+PASS [licence] expiree : enregistrement d'une sauvegarde 
+PASS [licence] expiree : encaissement d'une creance client toujours possible 
+PASS [licence] expiree : desactivation d'un utilisateur possible 
+PASS [licence] expiree : retour client possible 
+PASS [licence] l'application ne peut pas prolonger la periode de grace  -> refuse: 42501 permission denied for table subscription_plans
+PASS [licence] apres renouvellement : ventes a nouveau possibles 
+PASS [licence] grace configuree a 0 jour : expiree des l'echeance 
+PASS [licence] licence revoquee (statut EXPIRED) : expiree meme avant l'echeance 
+PASS [licence] sans abonnement : etat NONE 
+PASS [licence] installation : premier utilisateur et premiere boutique autorises 
+PASS [licence] installation : 2e utilisateur refuse sans licence  -> refuse: FG011 Licence none : operation "creer ou reactiver un utilisateur" non autorisee
+PASS [licence] installation : catalogue refuse sans licence  -> refuse: FG011 Licence none : operation "modifier le catalogue" non autorisee
+== 20_concurrency.sh
+PASS [concurrence] C1 vente A (6/10) validee pendant que B attend le verrou  -> 
+PASS [concurrence] C1 vente B (6 de plus) refusee : stock insuffisant apres attente  -> ERROR:  FG001: Stock insuffisant pour le produit 58005760-84fe-f5b3-f6db-cea72c3d931e (disponible 4.000, demande 6.000)
+PASS [concurrence] C1 stock final = 4, jamais negatif  -> 
+PASS [concurrence] C2 double validation : la 2e session est refusee (deja VALIDATED)  -> ERROR:  FG002: Vente V-2026-000016 deja VALIDATED
+PASS [concurrence] C2 un seul mouvement de sortie pour la ligne  -> 
+PASS [concurrence] C3 80 ventes croisees (riz+huile / huile+riz) sur 2 postes en parallele : 0 interblocage, 0 erreur  -> interblocages=0 erreurs=0
+PASS [concurrence] C4 2 retours de 3 sur une vente de 5 en meme temps : le second est refuse  -> ERROR:  FG003: Quantite retournee 3.000 superieure au reste retournable 2.000 (ligne 095b1a7d-e987-f135-51f9-b0c686444d74)
+PASS [concurrence] C4 quantite retournee = 3 (<= 5), vente PARTIALLY_RETURNED  -> 
+PASS [concurrence] C5 deux receptions simultanees d'un produit neuf : 200 kg, CUMP 750  -> 
+PASS [concurrence] C6 4 postes x 100 numeros en parallele : 400 numeros distincts, sans trou  -> 
+PASS [concurrence] C7 deux ventes a credit de 20 000 en parallele, plafond 30 000 : une seule acceptee  -> ERROR:  FG008: Plafond de credit depasse : encours 40000.00 pour un plafond de 30000.00 (vente V-2026-000099)
+PASS [concurrence] C8 formule PRO (5 max), 2 creations simultanees du 5e utilisateur : une seule acceptee  -> ERROR:  FG009: Formule PRO : 5 utilisateurs actifs maximum (6 demandes)
+PASS [concurrence] C9 X sous Y et Y sous X en parallele : le second est refuse, pas de cycle  -> ERROR:  FG010: La categorie ne peut pas etre rangee sous l'une de ses sous-categories
+PASS [concurrence] Coherence finale : somme des mouvements = stock pour chaque (depot, produit)  -> 
+
+== 21_crash_recovery.sh
+PASS [panne] R1 connexion coupee pendant l'encaissement : vente DRAFT, ni paiement, ni mouvement, caisse inchangee  -> 
+PASS [panne] R2 apres arret brutal : la vente non commitee (PX) a disparu sans trace  -> 
+PASS [panne] R2 apres arret brutal : la vente commitee (PY) est complete (stock, paiement, caisse)  -> 
+PASS [panne] R2 apres arret brutal : tous les invariants de la base sont respectes  -> 
+PASS [invariants] Invariants globaux en fin de campagne  -> 
+== Bilan
+178 tests, 178 PASS, 0 FAIL

@@ -1,0 +1,18 @@
+# Maven
+target/
+
+# IntelliJ IDEA (fichiers propres au poste)
+.idea/workspace.xml
+.idea/shelf/
+.idea/dataSources/
+.idea/dataSources.local.xml
+.idea/httpRequests/
+*.iml
+
+# Configuration locale (mots de passe du poste de développement)
+application-local.yml
+src/main/resources/application-local.yml
+
+# Archives et fichiers système
+*.zip
+.DS_Store

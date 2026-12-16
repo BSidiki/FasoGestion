@@ -1,0 +1,2 @@
+[INFO] Successfully validated 6 migrations (execution time 00:00.035s)
+[INFO] Successfully applied 6 migrations to schema "public", now at version v6 (execution time 00:00.466s)
