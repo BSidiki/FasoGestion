@@ -105,6 +105,53 @@ public class FasoGestionSql {
         }
     }
 
+    /**
+     * Allocation d'une partie d'un paiement a une vente ou a un achat (reglement d'une dette). Le trigger
+     * verifie le tiers, le sens et les plafonds (FG002/FG003/FG004) puis recalcule amount_paid.
+     */
+    public void allocatePayment(UUID storeId, UUID paymentId, UUID saleId, UUID purchaseId, BigDecimal amount) {
+        prepare();
+        jdbc.sql("""
+                INSERT INTO payment_allocations(store_id, payment_id, sale_id, purchase_id, allocated_amount)
+                VALUES (?, ?, ?, ?, ?)""").params(storeId, paymentId, saleId, purchaseId, amount).update();
+    }
+
+    /** Ajoute une note libre a un paiement (motif d'un remboursement, d'un reglement...). */
+    public void notePayment(UUID storeId, UUID paymentId, String note) {
+        prepare();
+        jdbc.sql("UPDATE payments SET notes = concat_ws(' | ', notes, ?) WHERE id = ? AND store_id = ?")
+                .params(note, paymentId, storeId).update();
+    }
+
+    // ------------------------------------------------------------------ caisse et depenses (V8)
+
+    public UUID openCashSession(UUID registerId, UUID userId, BigDecimal openingAmount) {
+        prepare();
+        return jdbc.sql("SELECT fn_open_cash_session(?, ?, ?)").params(registerId, userId, openingAmount)
+                .query(UUID.class).single();
+    }
+
+    /** Cloture ; le montant attendu est calcule par la base. Renvoie l'ecart (compte - attendu). */
+    public BigDecimal closeCashSession(UUID sessionId, UUID userId, BigDecimal actualAmount) {
+        prepare();
+        return jdbc.sql("SELECT fn_close_cash_session(?, ?, ?)").params(sessionId, userId, actualAmount)
+                .query(BigDecimal.class).single();
+    }
+
+    public UUID recordExpense(UUID storeId, UUID userId, UUID categoryId, UUID storeLocationId, String description,
+                              BigDecimal amount, PaymentMethod method, UUID cashSessionId, String reference,
+                              java.time.OffsetDateTime expenseDate) {
+        prepare();
+        return jdbc.sql("SELECT fn_record_expense(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(storeId, userId, categoryId, storeLocationId, description, amount, method.name(),
+                        cashSessionId, reference, expenseDate)
+                .query(UUID.class).single();
+    }
+
+    public void cancelExpense(UUID expenseId, UUID userId, String reason) {
+        call("SELECT fn_cancel_expense(?, ?, ?)", expenseId, userId, reason);
+    }
+
     // ------------------------------------------------------------------ achats et stock
 
     public void confirmPurchase(UUID purchaseId, UUID userId) {

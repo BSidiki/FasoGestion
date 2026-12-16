@@ -4,90 +4,70 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import org.hibernate.annotations.DynamicInsert;
-import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.Immutable;
 
 /**
- * Table expenses. Colonnes protegees en insertable=false/updatable=false ; @DynamicUpdate n'envoie que les
- * colonnes modifiees, pour ne jamais ecraser une valeur posee par une fonction SQL.
- * Fichier genere a partir du catalogue PostgreSQL V1..V6, puis maintenu a la main.
+ * Table expenses : lecture seule pour l'application depuis V8 (@Immutable). Ecrite uniquement par les
+ * fonctions SQL (fn_record_expense, fn_cancel_expense).
  */
 @Entity
-@DynamicInsert
-@DynamicUpdate
+@Immutable
 @Table(name = "expenses")
 public class Expense {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false)
+    @Column(name = "id", nullable = false, insertable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "store_id", nullable = false, updatable = false)
+    @Column(name = "store_id", nullable = false, insertable = false, updatable = false)
     private UUID storeId;
 
-    @Column(name = "store_location_id")
+    @Column(name = "store_location_id", insertable = false, updatable = false)
     private UUID storeLocationId;
 
-    @Column(name = "expense_category_id", nullable = false)
+    @Column(name = "expense_category_id", nullable = false, insertable = false, updatable = false)
     private UUID expenseCategoryId;
 
-    @Column(name = "expense_number", nullable = false, length = 50)
+    @Column(name = "expense_number", nullable = false, length = 50, insertable = false, updatable = false)
     private String expenseNumber;
 
-    /** Laisse a NULL : la base pose now() a l'INSERT (@DynamicInsert). Relire l'entite pour la voir. */
-    @Column(name = "expense_date", nullable = false)
+    @Column(name = "expense_date", nullable = false, insertable = false, updatable = false)
     private OffsetDateTime expenseDate;
 
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = false, insertable = false, updatable = false)
     private String description;
 
-    @Column(name = "amount", nullable = false, precision = 15, scale = 2)
+    @Column(name = "amount", nullable = false, precision = 15, scale = 2, insertable = false, updatable = false)
     private BigDecimal amount;
 
-    @Column(name = "payment_id")
+    @Column(name = "payment_id", insertable = false, updatable = false)
     private UUID paymentId;
 
-    /** Meme valeur par defaut que la base ('CONFIRMED'). */
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
-    private ExpenseStatus status = ExpenseStatus.CONFIRMED;
+    @Column(name = "status", nullable = false, length = 20, insertable = false, updatable = false)
+    private ExpenseStatus status;
 
-    @Column(name = "created_by", nullable = false)
+    @Column(name = "created_by", nullable = false, insertable = false, updatable = false)
     private UUID createdBy;
 
     protected Expense() {}
 
-    public static Expense create() { return new Expense(); }
-
     public UUID getId() { return id; }
     public UUID getStoreId() { return storeId; }
-    public void setStoreId(UUID storeId) { this.storeId = storeId; }
     public UUID getStoreLocationId() { return storeLocationId; }
-    public void setStoreLocationId(UUID storeLocationId) { this.storeLocationId = storeLocationId; }
     public UUID getExpenseCategoryId() { return expenseCategoryId; }
-    public void setExpenseCategoryId(UUID expenseCategoryId) { this.expenseCategoryId = expenseCategoryId; }
     public String getExpenseNumber() { return expenseNumber; }
-    public void setExpenseNumber(String expenseNumber) { this.expenseNumber = expenseNumber; }
     public OffsetDateTime getExpenseDate() { return expenseDate; }
-    public void setExpenseDate(OffsetDateTime expenseDate) { this.expenseDate = expenseDate; }
     public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
     public BigDecimal getAmount() { return amount; }
-    public void setAmount(BigDecimal amount) { this.amount = amount; }
     public UUID getPaymentId() { return paymentId; }
-    public void setPaymentId(UUID paymentId) { this.paymentId = paymentId; }
     public ExpenseStatus getStatus() { return status; }
-    public void setStatus(ExpenseStatus status) { this.status = status; }
     public UUID getCreatedBy() { return createdBy; }
-    public void setCreatedBy(UUID createdBy) { this.createdBy = createdBy; }
 
     @Override public boolean equals(Object o) {
         return this == o || (o instanceof Expense x && id != null && id.equals(x.id));

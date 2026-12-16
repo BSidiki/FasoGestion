@@ -76,7 +76,6 @@ V4 fige les lignes d'un document validé, mais le rôle applicatif gardait le dr
 Lancement : `mvn verify`. Le jeu de données de test crée les rôles ADMIN et VENDEUR ; tous les comptes de test ont le mot de passe `ItDatabase.PASSWORD`.
 
 ## 6. Pour la suite
-- Retours clients (`fn_validate_sales_return`), transferts entre dépôts et inventaires : les fonctions SQL et la passerelle existent, il reste les services et l'API.
-- Caisse (ouverture, clôture), encaissement d'une dette client, paiement fournisseur, dépenses.
-- Administration : utilisateurs, rôles, boutiques, mot de passe ; limitation des tentatives de connexion.
+- Retours clients, transferts, inventaires, caisse, dettes et paiements, dépenses, utilisateurs et rôles : faits, voir [ETAPE5_SUITE_API.md](ETAPE5_SUITE_API.md) (migration V8).
+- Administration des boutiques et des dépôts ; limitation des tentatives de connexion.
 - Vérification de la signature des licences et mise à jour de `subscriptions`.

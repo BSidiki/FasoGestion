@@ -1,6 +1,6 @@
-# FasoGestion : pack SQL vérifié (V1 à V7)
+# FasoGestion : pack SQL vérifié (V1 à V8)
 
-> V7 (étape 5) est décrite dans la section « V7 : en-têtes figés hors brouillon ». V1 à V6 restent identiques.
+> V7 et V8 (étape 5) sont décrites dans les sections « V7 : en-têtes figés hors brouillon » et « V8 : dettes après retour, caisse et dépenses ». V1 à V7 restent identiques. Campagne complète avec V8 : **213 tests sur 213**.
 
 **Résultat :** le pack passe **178 tests sur 178** sur PostgreSQL 16. Ces tests incluent :
 - 14 tests de concurrence avec de vraies sessions en parallèle ;
@@ -194,6 +194,20 @@ Les documents sont saisis en `DRAFT`, puis validés **uniquement** par `fn_valid
 **Règle :** hors brouillon, seules les colonnes de suivi restent modifiables (statut, validation, annulation, montant payé, notes, motif). Toute autre colonne d'en-tête renvoie FG006. Ventes, achats, réceptions, retours, transferts et inventaires sont couverts par un seul trigger générique (`trg_header_frozen_after_draft`). Les fonctions de V4 à V6 ne touchent que des colonnes autorisées : rien ne change pour elles. Aucun nouveau code d'erreur.
 
 **Tests :** `tests/17_v7_headers.sql`, 12 tests (refus sur vente validée et annulée, achat reçu, réception validée ; notes et annulation toujours possibles ; brouillon entièrement modifiable). Campagne complète le 2026-12-16 : 187 tests sur 187 (sans R2, l'arrêt brutal du serveur, qui demande `PG_CRASH_CMD`).
+
+## V8 : dettes après retour, caisse et dépenses (C32 à C34, étape 5)
+
+**C32, dette d'un client après un retour.** Un retour validé ne diminuait pas la dette : une vente à crédit entièrement retournée restait due. Un acompte, ou le règlement du solde d'ouverture (paiement du client non alloué à une vente), ne diminuait pas non plus l'encours. Nouveau calcul, le même dans `fn_customer_outstanding` (donc le plafond de crédit) et `v_customer_balance` :
+
+> encours = solde d'ouverture + reste à payer des ventes validées − avoirs des retours validés − part non allouée des encaissements du client + remboursements versés au client
+
+Un encours négatif est un avoir du client. `v_sales_balance.remaining_due` déduit les avoirs (jamais négatif) et gagne une colonne `returned_credit`. Nouvelle vue `v_supplier_balance` pour les dettes fournisseurs (achats confirmés, solde d'ouverture, avances).
+
+**C33, caisse.** Le rôle applicatif pouvait clôturer une session avec un montant attendu inventé, la rouvrir ou modifier un mouvement passé. L'ouverture et la clôture passent maintenant par `fn_open_cash_session` et `fn_close_cash_session` ; le montant attendu est calculé par la base. Les sessions sont en lecture seule pour l'application, les mouvements en ajout seul. Le contrôle des mouvements prend un verrou partagé sur la session : une clôture et un encaissement en espèces simultanés s'enchaînent, et aucun mouvement n'entre dans une session après le calcul de son montant attendu (test C10, dans les deux ordres).
+
+**C34, dépenses.** `fn_record_expense` écrit ensemble la dépense numérotée (`DEP-`), son paiement sortant et, pour les espèces, le mouvement de caisse de type `EXPENSE`. `fn_cancel_expense` annule la dépense et son paiement (contre-passation des espèces, refusée si la session est close). L'application ne peut plus modifier une dépense directement.
+
+Aucun nouveau code d'erreur. **Tests :** `tests/18_v8_credit_cash_expenses.sql` (24 tests) et C10 dans `tests/20_concurrency.sh` (2 tests). Campagne complète le 2026-12-16 : 213 tests sur 213.
 
 ## Droits d'accès (C28)
 

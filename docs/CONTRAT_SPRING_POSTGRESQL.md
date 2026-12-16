@@ -43,6 +43,11 @@ Toutes les opérations qui touchent au stock ou à l'argent passent par `bf.faso
 | `fn_record_payment` | `recordPayment(PaymentRequest)` → id du paiement | Toujours | FG002, FG003, FG004, FG007\* |
 | `UPDATE payments SET status='CANCELLED'` | `cancelPayment(store, payment, note)` | Toujours | FG002, FG003, FG004 |
 | `fn_cancel_sale` | `cancelSale(sale, user, motif, cancelPayments)` | Toujours | FG002, FG004, FG005 |
+| `INSERT INTO payment_allocations` (V8) | `allocatePayment(store, payment, sale, purchase, montant)` | Toujours | FG002, FG003, FG004 |
+| `fn_open_cash_session` (V8) | `openCashSession(caisse, user, fond)` → id de la session | Toujours | FG002, FG004, FG005 |
+| `fn_close_cash_session` (V8) | `closeCashSession(session, user, compté)` → écart | Toujours | FG002, FG004, FG005 |
+| `fn_record_expense` (V8) | `recordExpense(...)` → id de la dépense | Toujours | FG002, FG004, FG005 |
+| `fn_cancel_expense` (V8) | `cancelExpense(dépense, user, motif)` | Toujours | FG002, FG004, FG005 |
 | `fn_validate_sales_return` | `validateSalesReturn(retour, user)` | Toujours | FG002, FG003, FG004, FG005 |
 | `fn_confirm_purchase` | `confirmPurchase(achat, user)` | Active ou grâce | FG002, FG004, FG005, FG011 |
 | `fn_cancel_purchase` | `cancelPurchase(achat, user)` | Toujours | FG002, FG005 |
@@ -159,4 +164,5 @@ Lancement : `mvn verify` (voir le README pour les variables de connexion).
 ## 8. Ce qui reste à décider ou à faire
 - ~~**Identité :** en-têtes provisoires `X-FG-User` et `X-FG-Store`.~~ Fait à l'étape 5 : Spring Security et jeton de connexion, voir [ETAPE5_API.md](ETAPE5_API.md).
 - **V7 (étape 5) :** en-têtes des documents figés hors brouillon (FG006), sans nouveau code d'erreur.
+- **V8 (étape 5, suite) :** dette client après retour et acomptes, dettes fournisseurs, caisse et dépenses par fonctions SQL, sans nouveau code d'erreur. Voir [ETAPE5_SUITE_API.md](ETAPE5_SUITE_API.md).
 - **Option V7, non nécessaire aujourd'hui :** FG005 couvre aussi « document introuvable », et FG004 couvre aussi « utilisateur non autorisé sur cette boutique ». Le service vérifie déjà l'existence (404) et Spring Security vérifiera l'accès à la boutique (403) avant l'appel, donc la base ne sert que de dernier rempart. Si l'on veut des codes distincts côté base, une V7 pourrait introduire FG012 (introuvable) et FG013 (accès refusé).

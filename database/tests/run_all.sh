@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage : ./run_all.sh [nom_base]   (necessite psql et un role autorise a creer une base)
-# Recree la base, applique V1..V7, puis execute les tests sequentiels, concurrents et de panne.
+# Recree la base, applique V1..V8, puis execute les tests sequentiels, concurrents et de panne.
 # Option : PG_CRASH_CMD="..." inclut le test d'arret brutal du serveur (voir 21_crash_recovery.sh).
 set -euo pipefail
 DB="${1:-fasogestion_test}"
@@ -11,7 +11,7 @@ PSQL1=(psql -X -v ON_ERROR_STOP=1 -q -1 -d "$DB")   # -1 : une transaction par m
 
 dropdb --if-exists "$DB" >/dev/null 2>&1 || true
 createdb "$DB"
-for f in "$MIG"/V1__*.sql "$MIG"/V2__*.sql "$MIG"/V3__*.sql "$MIG"/V4__*.sql "$MIG"/V5__*.sql "$MIG"/V6__*.sql "$MIG"/V7__*.sql; do
+for f in "$MIG"/V1__*.sql "$MIG"/V2__*.sql "$MIG"/V3__*.sql "$MIG"/V4__*.sql "$MIG"/V5__*.sql "$MIG"/V6__*.sql "$MIG"/V7__*.sql "$MIG"/V8__*.sql; do
   "${PSQL1[@]}" -f "$f"; echo "migration $(basename "$f") : OK"
 done
 "${PSQL[@]}" -f "$HERE/00_test_helpers.sql"

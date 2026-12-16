@@ -4,6 +4,8 @@ migration V3__seed_reference_data.sql : OK
 migration V4__business_rules.sql : OK
 migration V5__missing_rules_and_security.sql : OK
 migration V6__license_policy.sql : OK
+migration V7__validated_headers_immutable.sql : OK
+migration V8__returns_credit_cash_expenses.sql : OK
 == 10_integrity.sql
 PASS [conditionnement] ligne de vente: conditionnement Huile sur produit Riz refuse  -> refuse: 23503 insert or update on table "sale_items" violates foreign key constraint "sale_items_store_id_product_id_product_unit_id_fkey"
 PASS [conditionnement] ligne d achat: conditionnement d un autre produit refuse  -> refuse: 23503 insert or update on table "purchase_items" violates foreign key constraint "purchase_items_store_id_product_id_product_unit_id_fkey"
@@ -170,27 +172,65 @@ PASS [licence] sans abonnement : etat NONE
 PASS [licence] installation : premier utilisateur et premiere boutique autorises 
 PASS [licence] installation : 2e utilisateur refuse sans licence  -> refuse: FG011 Licence none : operation "creer ou reactiver un utilisateur" non autorisee
 PASS [licence] installation : catalogue refuse sans licence  -> refuse: FG011 Licence none : operation "modifier le catalogue" non autorisee
+== 17_v7_headers.sql
+PASS [v7_entetes] vente validee : total modifie refuse  -> refuse: FG006 sales VALIDATED : colonne subtotal non modifiable hors brouillon
+PASS [v7_entetes] vente validee : client modifie refuse (la dette changerait de client)  -> refuse: FG006 sales VALIDATED : colonne customer_id non modifiable hors brouillon
+PASS [v7_entetes] vente validee : numero modifie refuse  -> refuse: FG006 sales VALIDATED : colonne sale_number non modifiable hors brouillon
+PASS [v7_entetes] vente validee : depot modifie refuse  -> refuse: FG006 sales VALIDATED : colonne stock_location_id non modifiable hors brouillon
+PASS [v7_entetes] vente validee : notes toujours modifiables 
+PASS [v7_entetes] vente validee : annulation (statut, auteur, motif) toujours possible 
+PASS [v7_entetes] vente annulee : total modifie refuse  -> refuse: FG006 sales CANCELLED : colonne subtotal non modifiable hors brouillon
+PASS [v7_entetes] brouillon : client, depot et totaux modifiables 
+PASS [v7_entetes] achat recu : montant modifie refuse  -> refuse: FG006 purchases RECEIVED : colonne subtotal non modifiable hors brouillon
+PASS [v7_entetes] achat recu : date modifiee refusee  -> refuse: FG006 purchases RECEIVED : colonne purchase_date non modifiable hors brouillon
+PASS [v7_entetes] reception validee : depot modifie refuse  -> refuse: FG006 goods_receipts VALIDATED : colonne stock_location_id non modifiable hors brouillon
+PASS [v7_entetes] reception validee : notes modifiables 
+== 18_v8_credit_cash_expenses.sql
+PASS [v8_dettes] vente a credit 10 000 : encours 10 000 
+PASS [v8_dettes] retour total valide : encours 0 (avant V8 : 10 000) 
+PASS [v8_dettes] v_sales_balance : avoir 10 000, reste a payer 0 
+PASS [v8_dettes] encaissement non alloue de 6 000 sur une dette de 4 000 : avoir de 2 000 
+PASS [v8_dettes] remboursement de l'avoir (paiement OUT) : encours 0 
+PASS [v8_dettes] encaissement annule : la dette revient (4 000 + 2 000 rembourses) 
+PASS [v8_dettes] v_customer_balance identique a fn_customer_outstanding pour tous les clients 
+PASS [v8_dettes] fournisseur : solde d'ouverture 5 000 
+PASS [v8_dettes] fournisseur : reglement non alloue de 3 000 -> 2 000 
+PASS [v8_caisse] seconde ouverture de la meme caisse refusee  -> refuse: FG002 Une session est deja ouverte sur la caisse C8
+PASS [v8_caisse] vendeur hors de sa boutique : ouverture refusee  -> refuse: FG004 Utilisateur non autorise sur cette boutique
+PASS [v8_caisse] cloture : attendu 10 000 + 2 500 - 500 = 12 000, ecart -100 
+PASS [v8_caisse] session cloturee : nouvel encaissement especes refuse  -> refuse: FG002 Session de caisse fermee
+PASS [v8_caisse] session cloturee : seconde cloture refusee  -> refuse: FG002 Session de caisse deja cloturee
+PASS [v8_depenses] depense especes : numero DEP, boutique de la caisse, mouvement EXPENSE de 15 000 
+PASS [v8_depenses] depense especes sans session refusee  -> refuse: FG004 Paiement en especes : session de caisse obligatoire
+PASS [v8_depenses] depense dans une boutique differente de la caisse refusee  -> refuse: FG004 La caisse n'appartient pas a la boutique de la depense
+PASS [v8_depenses] annulation : depense et paiement annules, especes contre-passees (attendu 20 000) 
+PASS [v8_depenses] seconde annulation refusee  -> refuse: FG002 Depense DEP-2026-000001 deja CANCELLED
+PASS [v8_droits] application : cloture directe d'une session refusee  -> refuse: 42501 permission denied for table cash_sessions
+PASS [v8_droits] application : session inseree directement refusee  -> refuse: 42501 permission denied for table cash_sessions
+PASS [v8_droits] application : mouvement de caisse modifie refuse  -> refuse: 42501 permission denied for table cash_movements
+PASS [v8_droits] application : montant d'une depense modifie refuse  -> refuse: 42501 permission denied for table expenses
+PASS [v8_droits] application : ouverture et cloture par les fonctions 
 == 20_concurrency.sh
 PASS [concurrence] C1 vente A (6/10) validee pendant que B attend le verrou  -> 
 PASS [concurrence] C1 vente B (6 de plus) refusee : stock insuffisant apres attente  -> ERROR:  FG001: Stock insuffisant pour le produit 58005760-84fe-f5b3-f6db-cea72c3d931e (disponible 4.000, demande 6.000)
 PASS [concurrence] C1 stock final = 4, jamais negatif  -> 
-PASS [concurrence] C2 double validation : la 2e session est refusee (deja VALIDATED)  -> ERROR:  FG002: Vente V-2026-000016 deja VALIDATED
+PASS [concurrence] C2 double validation : la 2e session est refusee (deja VALIDATED)  -> ERROR:  FG002: Vente V-2026-000020 deja VALIDATED
 PASS [concurrence] C2 un seul mouvement de sortie pour la ligne  -> 
 PASS [concurrence] C3 80 ventes croisees (riz+huile / huile+riz) sur 2 postes en parallele : 0 interblocage, 0 erreur  -> interblocages=0 erreurs=0
 PASS [concurrence] C4 2 retours de 3 sur une vente de 5 en meme temps : le second est refuse  -> ERROR:  FG003: Quantite retournee 3.000 superieure au reste retournable 2.000 (ligne 095b1a7d-e987-f135-51f9-b0c686444d74)
 PASS [concurrence] C4 quantite retournee = 3 (<= 5), vente PARTIALLY_RETURNED  -> 
 PASS [concurrence] C5 deux receptions simultanees d'un produit neuf : 200 kg, CUMP 750  -> 
 PASS [concurrence] C6 4 postes x 100 numeros en parallele : 400 numeros distincts, sans trou  -> 
-PASS [concurrence] C7 deux ventes a credit de 20 000 en parallele, plafond 30 000 : une seule acceptee  -> ERROR:  FG008: Plafond de credit depasse : encours 40000.00 pour un plafond de 30000.00 (vente V-2026-000099)
+PASS [concurrence] C7 deux ventes a credit de 20 000 en parallele, plafond 30 000 : une seule acceptee  -> ERROR:  FG008: Plafond de credit depasse : encours 40000.00 pour un plafond de 30000.00 (vente V-2026-000103)
 PASS [concurrence] C8 formule PRO (5 max), 2 creations simultanees du 5e utilisateur : une seule acceptee  -> ERROR:  FG009: Formule PRO : 5 utilisateurs actifs maximum (6 demandes)
 PASS [concurrence] C9 X sous Y et Y sous X en parallele : le second est refuse, pas de cycle  -> ERROR:  FG010: La categorie ne peut pas etre rangee sous l'une de ses sous-categories
+PASS [concurrence] C10 encaissement en cours pendant la cloture : la cloture l'attend et le compte (attendu 1 500, ecart 0)  -> 
+PASS [concurrence] C10 cloture en cours pendant un encaissement especes : l'encaissement est refuse (FG002), aucun mouvement apres cloture  -> ERROR:  FG002: Session de caisse fermee
 PASS [concurrence] Coherence finale : somme des mouvements = stock pour chaque (depot, produit)  -> 
-
+(journaux des sessions concurrentes : /tmp/...)
 == 21_crash_recovery.sh
 PASS [panne] R1 connexion coupee pendant l'encaissement : vente DRAFT, ni paiement, ni mouvement, caisse inchangee  -> 
-PASS [panne] R2 apres arret brutal : la vente non commitee (PX) a disparu sans trace  -> 
-PASS [panne] R2 apres arret brutal : la vente commitee (PY) est complete (stock, paiement, caisse)  -> 
-PASS [panne] R2 apres arret brutal : tous les invariants de la base sont respectes  -> 
+(R2 arret brutal du serveur : ignore, definir PG_CRASH_CMD pour l'executer)
 PASS [invariants] Invariants globaux en fin de campagne  -> 
 == Bilan
-178 tests, 178 PASS, 0 FAIL
+213 tests, 213 PASS, 0 FAIL
