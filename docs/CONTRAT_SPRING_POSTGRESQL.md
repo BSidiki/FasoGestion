@@ -125,11 +125,11 @@ Le crédit sans client (FG007) et le plafond de crédit (FG008) sont contrôlés
 
 Filet de sécurité : si une contrainte différée échoue quand même au COMMIT (code qui contournerait la passerelle), le gestionnaire d'erreurs HTTP retrouve FGxxx dans la chaîne des causes et renvoie la bonne réponse (testé).
 
-### 5.4 JPA (pour l'étape 4)
+### 5.4 JPA (réalisé à l'étape 4, voir [ETAPE4_JPA.md](ETAPE4_JPA.md))
 - **Avant** chaque appel de fonction, la passerelle fait `entityManager.flush()`. Sinon, un brouillon créé par JPA dans la même transaction serait invisible pour `fn_validate_sale`.
 - **Après** un appel, les entités chargées (statut, `amount_paid`, `returned_quantity`, stock) sont périmées : `entityManager.refresh(...)` ou nouvelle requête.
 - Les colonnes que l'application ne peut pas écrire doivent être mappées `@Column(insertable = false, updatable = false)` : `status`, `amount_paid`, `validated_at`, `validated_by`, `cancelled_*`, `cost_unit_price_snapshot`, `returned_quantity`, `received_quantity`, `unit_cost_snapshot`. Sinon Hibernate les inclut dans ses INSERT et UPDATE, et la base répond 42501.
-- `conversion_factor_snapshot` et `base_quantity` sont calculés par trigger : les envoyer à `NULL` et les relire (`@Generated`).
+- `conversion_factor_snapshot` et `base_quantity` sont calculés par trigger : ne pas les envoyer, et les relire (`@Generated`).
 - `stock_balances` et `stock_movements` : entités en lecture seule (`@Immutable`).
 - `spring.jpa.hibernate.ddl-auto: validate` à l'étape 4 : le schéma appartient à Flyway.
 

@@ -39,7 +39,7 @@ spring:
   jpa:
     open-in-view: false   # pas de transaction ni de session ouverte pendant le rendu HTTP
     hibernate:
-      ddl-auto: none      # le schema appartient a Flyway ; passer a "validate" a l'etape 4
+      ddl-auto: validate  # le schema appartient a Flyway : Hibernate verifie seulement que les entites correspondent
     properties:
       hibernate.jdbc.time_zone: UTC
   transaction:
