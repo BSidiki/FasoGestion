@@ -40,6 +40,11 @@ SetupLogging=yes
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
+[InstallDelete]
+; mise a jour : repartir de dossiers propres pour Java et PostgreSQL (les services sont arretes avant)
+Type: filesandordirs; Name: "{app}\java"
+Type: filesandordirs; Name: "{app}\pgsql"
+
 [Files]
 Source: "{#BuildDir}\fasogestion.jar"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BuildDir}\FasoGestion.exe"; DestDir: "{app}"; Flags: ignoreversion
