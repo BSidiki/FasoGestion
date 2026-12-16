@@ -1,15 +1,16 @@
-# Copier ce fichier en ./application-local.yml (a la racine du projet, ignore par git)
-# pour lancer l'application depuis l'IDE sans variables d'environnement.
-# Ne jamais commiter de vrai mot de passe.
+# Copier ce fichier en application-local.yml A LA RACINE DU PROJET (le dossier qui contient pom.xml),
+# puis remplacer les deux "changer-moi" par les mots de passe choisis dans docs/install_roles.sql.
+# Ce fichier est ignore par git : ne jamais le commiter, ne jamais y mettre le compte postgres.
 spring:
   datasource:
-    username: fasogestion_api
+    username: fasogestion_api      # compte de l'application (api_pw dans install_roles.sql)
     password: changer-moi
   flyway:
-    user: fasogestion_owner
+    user: fasogestion_owner        # compte de Flyway, proprietaire du schema (owner_pw dans install_roles.sql)
     password: changer-moi
 fasogestion:
   security:
-    # openssl rand -base64 32 ; garder la meme cle d'un demarrage a l'autre
-    jwt-secret: changer-moi-par-une-cle-base64-de-32-octets
+    # Vide en developpement : cle temporaire, il faut se reconnecter apres chaque redemarrage.
+    # Pour garder les sessions : coller ici le resultat de  openssl rand -base64 32
+    jwt-secret:
     cors-origins: http://localhost:4200
