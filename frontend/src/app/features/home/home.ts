@@ -5,10 +5,11 @@ import { Auth } from '../../core/auth';
 import { FORMAT_PIPES, dayEnd, dayStart, today } from '../../core/format';
 import { BalanceRow, CashRegister, Page, SaleSummary, StockBalance } from '../../core/models';
 import { RefData } from '../../core/refdata';
+import { DashboardPanel } from '../reports/dashboard';
 
 @Component({
   selector: 'fg-home',
-  imports: [RouterLink, ...FORMAT_PIPES],
+  imports: [RouterLink, DashboardPanel, ...FORMAT_PIPES],
   template: `
     <h1>Bonjour {{ auth.username() }}</h1>
 
@@ -19,6 +20,9 @@ import { RefData } from '../../core/refdata';
       @if (auth.has('CASH_OPEN_CLOSE')) { <a routerLink="/caisse" class="btn big">Caisse</a> }
     </div>
 
+    @if (auth.has('REPORT_READ')) {
+      <fg-dashboard />
+    } @else {
     <div class="tiles">
       @if (sales(); as s) {
         <a class="tile" routerLink="/ventes">
@@ -58,6 +62,7 @@ import { RefData } from '../../core/refdata';
         </a>
       }
     </div>
+    }
   `,
 })
 export class HomePage {
@@ -71,6 +76,8 @@ export class HomePage {
   readonly debts = signal<{ total: number; count: number } | null>(null);
 
   constructor() {
+    // avec REPORT_READ, le tableau de bord complet remplace ces tuiles (une seule requete)
+    if (this.auth.has('REPORT_READ')) return;
     const d = today();
     if (this.auth.has('SALE_CREATE', 'REPORT_READ')) {
       this.api.get<Page<SaleSummary>>('/sales', { from: dayStart(d), to: dayEnd(d), size: 200 }).subscribe((p) => {

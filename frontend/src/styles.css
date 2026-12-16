@@ -223,10 +223,40 @@ a.tile:hover { border-color: var(--green-2); }
 .toast.error { background: var(--red); }
 .toast.info { background: #334155; }
 
+
+/* ---------------------------------------------------------------- tableau de bord et rapports */
+.print-only { display: none; }
+.dash-filters { align-items: flex-end; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 0; }
+.chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.chart-head h3 { margin: 0 0 0.5rem; }
+.chart-readout { min-height: 1.3em; }
+/* barres fines, extremite arrondie posee sur la ligne de base, 2px d'ecart entre barres */
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 160px; border-bottom: 1px solid var(--border); padding-top: 0.5rem; }
+.bar-slot { flex: 1; height: 100%; display: flex; align-items: flex-end; background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; }
+.bar-slot:hover, .bar-slot.active, .bar-slot:focus-visible { background: #f1f5f1; outline: none; }
+.bar { display: block; width: 100%; max-width: 22px; margin: 0 auto; background: var(--green-2); border-radius: 4px 4px 0 0; }
+.bar-slot.active .bar, .bar-slot:hover .bar { background: var(--green); }
+.bars-axis { display: flex; justify-content: space-between; margin-top: 0.3rem; }
+.table.compact th, .table.compact td { padding: 0.4rem 0.5rem; }
+.alert-counts { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
+.kv strong { font-size: 1.15rem; }
+@media (max-width: 620px) {
+  .bars { height: 120px; gap: 1px; }
+  .tile-value { font-size: 1.35rem; }
+}
+
 /* ---------------------------------------------------------------- impression */
 @media print {
   .topbar, .sidebar, .toasts, .no-print, .banner, .btn, .backdrop { display: none !important; }
   body { background: #fff; }
+  .print-only { display: block !important; }
+  .print-head { margin-bottom: 0.75rem; font-size: 0.9rem; }
+  .tabs, .filters { display: none !important; }
+  td.hide-sm, th.hide-sm { display: table-cell !important; }
+  .table th, .table td { padding: 0.25rem 0.4rem; font-size: 0.8rem; }
+  .table-wrap { overflow: visible; }
+  tr { break-inside: avoid; }
   .content { padding: 0; max-width: none; }
   .card { border: 0; padding: 0; }
   .modal-back { position: static; background: none; padding: 0; display: block; }

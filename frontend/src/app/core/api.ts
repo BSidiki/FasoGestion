@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-type Params = Record<string, string | number | boolean | null | undefined>;
+export type Params = Record<string, string | number | boolean | null | undefined>;
 
 /**
  * Acces a l'API. Les adresses sont relatives (/api/...) : en developpement, le serveur Angular les
@@ -36,8 +36,8 @@ export class Api {
   }
 
   /** Telechargement d'un fichier avec le jeton (un simple lien n'enverrait pas l'en-tete Authorization). */
-  download(path: string): Observable<Blob> {
-    return this.http.get('/api' + path, { responseType: 'blob' });
+  download(path: string, params?: Params): Observable<Blob> {
+    return this.http.get('/api' + path, { responseType: 'blob', params: toParams(params) });
   }
 }
 

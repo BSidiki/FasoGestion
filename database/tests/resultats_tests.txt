@@ -6,6 +6,8 @@ migration V5__missing_rules_and_security.sql : OK
 migration V6__license_policy.sql : OK
 migration V7__validated_headers_immutable.sql : OK
 migration V8__returns_credit_cash_expenses.sql : OK
+migration V9__license_activation.sql : OK
+migration V10__reports.sql : OK
 == 10_integrity.sql
 PASS [conditionnement] ligne de vente: conditionnement Huile sur produit Riz refuse  -> refuse: 23503 insert or update on table "sale_items" violates foreign key constraint "sale_items_store_id_product_id_product_unit_id_fkey"
 PASS [conditionnement] ligne d achat: conditionnement d un autre produit refuse  -> refuse: 23503 insert or update on table "purchase_items" violates foreign key constraint "purchase_items_store_id_product_id_product_unit_id_fkey"
@@ -210,27 +212,68 @@ PASS [v8_droits] application : session inseree directement refusee  -> refuse: 4
 PASS [v8_droits] application : mouvement de caisse modifie refuse  -> refuse: 42501 permission denied for table cash_movements
 PASS [v8_droits] application : montant d'une depense modifie refuse  -> refuse: 42501 permission denied for table expenses
 PASS [v8_droits] application : ouverture et cloture par les fonctions 
+== 19_v9_license_activation.sql
+PASS [v9-licence] installation : etat NONE 
+PASS [v9-licence] installation : catalogue bloque avant activation  -> refuse: FG011 Licence none : operation "modifier le catalogue" non autorisee
+PASS [v9-licence] l'application ne peut pas inserer un abonnement directement  -> refuse: 42501 permission denied for table subscriptions
+PASS [v9-licence] l'application ne peut pas prolonger un abonnement  -> refuse: 42501 permission denied for table subscriptions
+PASS [v9-licence] l'application ne peut pas inserer une licence directement  -> refuse: 42501 permission denied for table licenses
+PASS [v9-licence] activation refusee a un utilisateur d'une autre entreprise  -> refuse: FG004 Utilisateur invalide ou sans le droit SETTINGS_MANAGE
+PASS [v9-licence] formule inconnue refusee  -> refuse: FG012 Formule OR inconnue
+PASS [v9-licence] cle deja expiree refusee  -> refuse: FG012 Cle expiree le 2026-12-16 15:52:05.40688+00
+PASS [v9-licence] activation d'une cle PRO valable un an 
+PASS [v9-licence] apres activation : etat ACTIVE, formule PRO, numero de cle visible 
+PASS [v9-licence] apres activation : catalogue debloque 
+PASS [v9-licence] activation refusee a un vendeur (sans SETTINGS_MANAGE)  -> refuse: FG004 Utilisateur invalide ou sans le droit SETTINGS_MANAGE
+PASS [v9-licence] une cle ne s'enregistre qu'une fois  -> refuse: FG012 Cle A9-K1 deja enregistree
+PASS [v9-licence] une cle ne raccourcit pas la licence en cours  -> refuse: FG012 Cette cle se termine avant la licence en cours (2027-12-16 16:52:05.40688+00)
+PASS [v9-licence] renouvellement : nouvelle cle MULTI sur deux ans 
+PASS [v9-licence] renouvellement : un seul abonnement courant, l'ancien remplace 
+PASS [v9-licence] renouvellement : l'ancienne cle passe en EXPIRED, la nouvelle est ACTIVE 
+PASS [v9-licence] revocation : etat EXPIRED 
+PASS [v9-licence] revocation levee par une nouvelle cle 
+PASS [v9-licence] apres nouvelle cle : etat ACTIVE 
+== 19b_v10_reports.sql
+PASS [v10_rapports] mars 2020 : 2 ventes retenues (brouillon et annulee exclus)  -> 2
+PASS [v10_rapports] CA brut 9 000, remises 500, CA 8 500  -> 9000.00 500.00 8500.00
+PASS [v10_rapports] retours 1 100, CA net 7 400 
+PASS [v10_rapports] cout CUMP 15 x 400 = 6 000, net du retour remis en stock 5 200  -> 6000.00 5200.00
+PASS [v10_rapports] marge = 7 400 - 5 200 = 2 200  -> 2200.00
+PASS [v10_rapports] vente a credit : encaisse 0, credit 8 500 
+PASS [v10_rapports] par jour : 3 jours (10, 12 et 15 mars)  -> 3
+PASS [v10_rapports] 15 mars : aucune vente, retour 1 100, marge -300  -> 0 1100.00 -300.00
+PASS [v10_rapports] produit mil : 13 kg, CA 7 400 (remise repartie), cout 5 200, marge 2 200  -> 13.000 7400.00 5200.00 2200.00
+PASS [v10_rapports] filtre boutique PV2 : aucune vente 
+PASS [v10_rapports] filtre depot D1 : les 2 ventes 
+PASS [v10_rapports] isolement : l'entreprise S2 ne voit rien de S1 
+PASS [v10_rapports] mil 87 kg sous le minimum 90 : FAIBLE dans D1  -> FAIBLE 87.000
+PASS [v10_rapports] fonio jamais recu : RUPTURE, sans depot 
+PASS [v10_rapports] filtre depot D2 : le mil (stocke en D1) n'y est pas signale 
+PASS [v10_rapports] depenses de mars par categorie : Transport 2 500 
+PASS [v10_rapports] filtre boutique PV1 : la depense de PV2 n'est pas comptee 
+PASS [v10_rapports] fasogestion_app peut executer fn_report_sales 
+PASS [v10_rapports] PUBLIC ne peut pas executer fn_report_products 
 == 20_concurrency.sh
 PASS [concurrence] C1 vente A (6/10) validee pendant que B attend le verrou  -> 
 PASS [concurrence] C1 vente B (6 de plus) refusee : stock insuffisant apres attente  -> ERROR:  FG001: Stock insuffisant pour le produit 58005760-84fe-f5b3-f6db-cea72c3d931e (disponible 4.000, demande 6.000)
 PASS [concurrence] C1 stock final = 4, jamais negatif  -> 
-PASS [concurrence] C2 double validation : la 2e session est refusee (deja VALIDATED)  -> ERROR:  FG002: Vente V-2026-000020 deja VALIDATED
+PASS [concurrence] C2 double validation : la 2e session est refusee (deja VALIDATED)  -> ERROR:  FG002: Vente V-2026-000024 deja VALIDATED
 PASS [concurrence] C2 un seul mouvement de sortie pour la ligne  -> 
 PASS [concurrence] C3 80 ventes croisees (riz+huile / huile+riz) sur 2 postes en parallele : 0 interblocage, 0 erreur  -> interblocages=0 erreurs=0
 PASS [concurrence] C4 2 retours de 3 sur une vente de 5 en meme temps : le second est refuse  -> ERROR:  FG003: Quantite retournee 3.000 superieure au reste retournable 2.000 (ligne 095b1a7d-e987-f135-51f9-b0c686444d74)
 PASS [concurrence] C4 quantite retournee = 3 (<= 5), vente PARTIALLY_RETURNED  -> 
 PASS [concurrence] C5 deux receptions simultanees d'un produit neuf : 200 kg, CUMP 750  -> 
 PASS [concurrence] C6 4 postes x 100 numeros en parallele : 400 numeros distincts, sans trou  -> 
-PASS [concurrence] C7 deux ventes a credit de 20 000 en parallele, plafond 30 000 : une seule acceptee  -> ERROR:  FG008: Plafond de credit depasse : encours 40000.00 pour un plafond de 30000.00 (vente V-2026-000103)
+PASS [concurrence] C7 deux ventes a credit de 20 000 en parallele, plafond 30 000 : une seule acceptee  -> ERROR:  FG008: Plafond de credit depasse : encours 40000.00 pour un plafond de 30000.00 (vente V-2026-000107)
 PASS [concurrence] C8 formule PRO (5 max), 2 creations simultanees du 5e utilisateur : une seule acceptee  -> ERROR:  FG009: Formule PRO : 5 utilisateurs actifs maximum (6 demandes)
 PASS [concurrence] C9 X sous Y et Y sous X en parallele : le second est refuse, pas de cycle  -> ERROR:  FG010: La categorie ne peut pas etre rangee sous l'une de ses sous-categories
 PASS [concurrence] C10 encaissement en cours pendant la cloture : la cloture l'attend et le compte (attendu 1 500, ecart 0)  -> 
 PASS [concurrence] C10 cloture en cours pendant un encaissement especes : l'encaissement est refuse (FG002), aucun mouvement apres cloture  -> ERROR:  FG002: Session de caisse fermee
 PASS [concurrence] Coherence finale : somme des mouvements = stock pour chaque (depot, produit)  -> 
-(journaux des sessions concurrentes : /tmp/...)
+(journaux des sessions concurrentes : /tmp/tmp.cmfLyKPLBE)
 == 21_crash_recovery.sh
 PASS [panne] R1 connexion coupee pendant l'encaissement : vente DRAFT, ni paiement, ni mouvement, caisse inchangee  -> 
 (R2 arret brutal du serveur : ignore, definir PG_CRASH_CMD pour l'executer)
 PASS [invariants] Invariants globaux en fin de campagne  -> 
 == Bilan
-213 tests, 213 PASS, 0 FAIL
+252 tests, 252 PASS, 0 FAIL

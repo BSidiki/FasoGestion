@@ -1,0 +1,32 @@
+Mesure du 2026-12-16 : PostgreSQL 16, conteneur 4 coeurs / 16 Go, cache chaud, mediane de 5 executions
+== Volume complementaire (retours, depenses, caisse, alertes de stock)
+   308000 ventes, 924000 lignes, 6000 retours, 4380 depenses, 304000 mouvements de caisse, taille 1247 MB
+== Tableau de bord, entreprise entiere (10 boutiques, 300 000 ventes par an)
+   Ventes par jour, 30 derniers jours (jour, semaine, mois, graphique)   197.17 ms
+   5 meilleures ventes du mois                                          531.88 ms
+   Ruptures et stocks faibles                                           584.52 ms
+   Dettes clients : total et 5 plus gros (une requete)                  544.69 ms
+   Dettes fournisseurs : total                                            0.17 ms
+   Etat des caisses                                                     155.68 ms
+   Paiements du jour par moyen                                            8.62 ms
+   Depenses du mois par categorie                                         0.25 ms
+   TOTAL tableau de bord                                               2022.98 ms
+== Tableau de bord d'une boutique (filtre boutique, 30 000 ventes par an)
+   Ventes par jour, 30 derniers jours (jour, semaine, mois, graphique)    36.53 ms
+   5 meilleures ventes du mois                                           51.30 ms
+   Ruptures et stocks faibles                                           146.97 ms
+   Dettes clients : total et 5 plus gros (une requete)                  676.07 ms
+   Dettes fournisseurs : total                                            0.22 ms
+   Etat des caisses                                                     158.12 ms
+   Paiements du jour par moyen                                          112.76 ms
+   Depenses du mois par categorie                                         0.29 ms
+   TOTAL tableau de bord                                               1182.26 ms
+== Rapports detailles (entreprise entiere sauf mention)
+   Ventes d'une annee par mois (300 000 ventes)                        1709.42 ms
+   Ventes d'un mois par jour, une boutique                               21.98 ms
+   Produits d'un mois, classes par marge (200)                          522.52 ms
+   Produits d'une annee, export complet                                3932.88 ms
+   Ruptures d'un depot                                                  141.04 ms
+   Caisse d'un mois : mouvements par type                                13.71 ms
+   Paiements d'un mois par moyen, une boutique                          159.54 ms
+   Depenses d'une annee par categorie                                     4.66 ms
