@@ -12,6 +12,10 @@ export interface NavGroup {
 /** Menu ; un élément n'apparaît que si l'utilisateur a l'une des permissions. */
 export const NAV: NavGroup[] = [
   {
+    title: 'Pilotage',
+    items: [{ path: '/rapports', label: 'Rapports', perms: ['REPORT_READ'] }],
+  },
+  {
     title: 'Vente',
     items: [
       { path: '/vente', label: 'Point de vente', perms: ['SALE_CREATE'] },

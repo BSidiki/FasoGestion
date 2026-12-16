@@ -1,25 +1,25 @@
 == Generation du volume
-   genere en 59 s
-   20000 produits, 300000 ventes, 900000 lignes, 1100000 mouvements, 200000 soldes, 300000 paiements, taille 1127 MB
+   genere en 67 s
+   20000 produits, 300000 ventes, 900000 lignes, 1100000 mouvements, 200000 soldes, 300000 paiements, taille 1059 MB
    invariants : OK
 == Requetes courantes (temps d'execution, cache chaud, mediane de 5 executions)
-   Recherche produit par debut de nom (POS)                           8.47 ms
-   Recherche produit par mot contenu (POS)                            8.71 ms
-   Lecture code-barres                                                0.03 ms
-   Stock d'un depot, page de 50 avec noms                            23.95 ms
-   Alerte stock minimum (toute l'entreprise)                         67.64 ms
-   Historique des 50 derniers mouvements d'un produit                 0.09 ms
-   Ventes par jour d'une boutique sur 30 jours                        5.20 ms
-   Top 20 produits sur 30 jours (entreprise)                        244.03 ms
-   Marge brute du mois (entreprise)                                 170.71 ms
-   Encours d'un client (controle du plafond)                          0.88 ms
-   Liste des encours clients (5 000 clients)                         29.71 ms
-   Paiements par moyen sur la journee                                 1.70 ms
-   Especes attendues dans une session de caisse                       0.06 ms
+   Recherche produit par debut de nom (POS)                          11.90 ms
+   Recherche produit par mot contenu (POS)                           13.73 ms
+   Lecture code-barres                                                0.04 ms
+   Stock d'un depot, page de 50 avec noms                            21.18 ms
+   Alerte stock minimum (toute l'entreprise)                         88.41 ms
+   Historique des 50 derniers mouvements d'un produit                 0.13 ms
+   Ventes par jour d'une boutique sur 30 jours                        6.85 ms
+   Top 20 produits sur 30 jours (entreprise)                        294.46 ms
+   Marge brute du mois (entreprise)                                 213.62 ms
+   Encours d'un client (controle du plafond)                          3.39 ms
+   Liste des encours clients (5 000 clients)                        796.60 ms
+   Paiements par moyen sur la journee                                 2.87 ms
+   Especes attendues dans une session de caisse                       0.07 ms
 == Debit d'encaissement : 8 postes en parallele, ventes de 3 lignes, especes ou Orange Money
 number of transactions actually processed: 8000/8000
 number of failed transactions: 0 (0.000%)
-latency average = 12.583 ms
-tps = 635.763324 (without initial connection time)
+latency average = 16.045 ms
+tps = 498.599994 (without initial connection time)
    ventes validees par le test : 8000 / 8000
    invariants apres le test de debit : OK

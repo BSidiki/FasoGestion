@@ -12,6 +12,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home').then((m) => m.HomePage) },
+      { path: 'rapports', ...p('/rapports'), loadComponent: () => import('./features/reports/reports').then((m) => m.ReportsPage) },
       { path: 'vente', ...p('/vente'), loadComponent: () => import('./features/pos/pos').then((m) => m.PosPage) },
       { path: 'ventes', ...p('/ventes'), loadComponent: () => import('./features/sales/sales-list').then((m) => m.SalesListPage) },
       { path: 'ventes/:id', ...p('/ventes'), loadComponent: () => import('./features/sales/sale-detail').then((m) => m.SaleDetailPage) },

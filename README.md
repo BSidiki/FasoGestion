@@ -24,7 +24,7 @@ npm start        # puis ouvrir http://localhost:4200
 | `bf.fasogestion.catalog`, `partner`, `purchasing`, `stock`, `sales` | Services métier (étape 5), voir [docs/ETAPE5_API.md](docs/ETAPE5_API.md) |
 | `bf.fasogestion.web` | Contrôleurs REST et `ApiExceptionHandler` (réponses `application/problem+json`) |
 | `src/main/resources/db/migration` | V1 à V6, copies **identiques** du pack figé (vérifié par test), puis V7 (en-têtes figés) |
-| `database/` | Pack SQL de référence : migrations V1 à V7, tests SQL (`tests/run_all.sh`), `RAPPORT.md` |
+| `database/` | Pack SQL de référence : migrations V1 à V10, tests SQL (`tests/run_all.sh`), `RAPPORT.md` |
 | `docs/install_roles.sql` | Création des comptes `fasogestion_owner`, `fasogestion_app` et `fasogestion_api` |
 | `docs/premier_administrateur.sql` | Création d'une entreprise et de son premier administrateur |
 | `frontend/` | Interface Angular (étape 6) |

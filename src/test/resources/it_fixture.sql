@@ -90,3 +90,12 @@ INSERT INTO users(id,store_id,username,password_hash) VALUES (pg_temp.id('SL_adm
 INSERT INTO roles(id,store_id,code,name,system_role) VALUES (pg_temp.id('RL_ADMIN'),pg_temp.id('SL'),'ADMIN','Administrateur',true);
 INSERT INTO role_permissions(role_id,permission_id) SELECT pg_temp.id('RL_ADMIN'), id FROM permissions;
 INSERT INTO user_roles(store_id,user_id,role_id) VALUES (pg_temp.id('SL'),pg_temp.id('SL_admin'),pg_temp.id('RL_ADMIN'));
+
+-- ===== Rapports (V10) : gerant de la boutique PV2, qui consulte les rapports sans pouvoir vendre ailleurs =====
+INSERT INTO roles(id,store_id,code,name) VALUES (pg_temp.id('R_GERANT'),pg_temp.id('S1'),'GERANT','Gerant de boutique');
+INSERT INTO role_permissions(role_id,permission_id)
+SELECT pg_temp.id('R_GERANT'), id FROM permissions WHERE code IN ('REPORT_READ','STOCK_READ');
+INSERT INTO users(id,store_id,username,password_hash) VALUES (pg_temp.id('gerant_pv2'),pg_temp.id('S1'),'gerant2','x');
+INSERT INTO user_roles(store_id,user_id,role_id) VALUES (pg_temp.id('S1'),pg_temp.id('gerant_pv2'),pg_temp.id('R_GERANT'));
+INSERT INTO user_store_locations(store_id,user_id,store_location_id) VALUES
+ (pg_temp.id('S1'),pg_temp.id('gerant_pv2'),pg_temp.id('PV2'));

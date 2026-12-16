@@ -10,7 +10,7 @@ MIG="$HERE/../migrations"
 PSQL=(psql -X -v ON_ERROR_STOP=1 -q -d "$DB")
 dropdb --if-exists "$DB" >/dev/null 2>&1 || true
 createdb "$DB"
-for f in "$MIG"/V*__*.sql; do psql -X -v ON_ERROR_STOP=1 -q -1 -d "$DB" -f "$f"; done
+for f in $(ls "$MIG"/V*__*.sql | sort -V); do psql -X -v ON_ERROR_STOP=1 -q -1 -d "$DB" -f "$f"; done
 "${PSQL[@]}" -f "$HERE/00_test_helpers.sql" >/dev/null
 
 echo "== Generation du volume"
@@ -19,6 +19,9 @@ T0=$(date +%s)
 -- chargement en masse : triggers desactives le temps du chargement, donnees generees coherentes
 SET session_replication_role = replica;
 INSERT INTO stores(id,code,name) VALUES (test.id('P'),'P','Grossiste perf');
+-- abonnement actif (V6) : sans lui, fn_checkout_sale refuse la vente (licence absente)
+INSERT INTO subscriptions(store_id,plan_id,billing_period,starts_at,ends_at,status)
+  SELECT test.id('P'),id,'YEARLY',now()-interval '400 days',now()+interval '365 days','ACTIVE' FROM subscription_plans WHERE code='MULTI';
 INSERT INTO users(id,store_id,username,password_hash) VALUES (test.id('Pu'),test.id('P'),'caisse','x');
 INSERT INTO store_locations(id,store_id,code,name,is_default)
   SELECT test.id('PV'||i),test.id('P'),'PV'||i,'Boutique '||i,i=1 FROM generate_series(1,10) i;
