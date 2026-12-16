@@ -1,4 +1,4 @@
-; FasoGestion : installateur Windows tout-en-un (Inno Setup 6).
+﻿; FasoGestion : installateur Windows tout-en-un (Inno Setup 6). Fichier en UTF-8 avec BOM (accents).
 ; Ne pas compiler a la main : lancer installateur\construire.ps1, qui prepare le dossier build\ puis appelle ISCC.
 ;
 ; Contenu : serveur FasoGestion (interface comprise), Java 21 (Temurin JRE), PostgreSQL 17, WinSW (service).
@@ -54,10 +54,10 @@ Filename: "{app}\FasoGestion.url"; Section: "InternetShortcut"; Key: "URL"; Stri
 [Icons]
 Name: "{group}\FasoGestion"; Filename: "{app}\FasoGestion.url"
 Name: "{autodesktop}\FasoGestion"; Filename: "{app}\FasoGestion.url"
-Name: "{group}\Adresse pour les telephones"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
+Name: "{group}\Adresse pour les téléphones"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
   Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\adresses.ps1"" -Ouvrir"
 Name: "{group}\Journaux FasoGestion"; Filename: "{commonappdata}\FasoGestion\journaux"
-Name: "{group}\Desinstaller FasoGestion"; Filename: "{uninstallexe}"
+Name: "{group}\Désinstaller FasoGestion"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "http://localhost:8080/"; Description: "Ouvrir FasoGestion maintenant"; \
@@ -70,11 +70,9 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
 
 [UninstallDelete]
 Type: files; Name: "{app}\FasoGestion.url"
-Type: files; Name: "{app}\Adresse pour les telephones.txt"
-Type: filesandordirs; Name: "{app}\journaux"
 
 [Messages]
-fr.FinishedLabel=FasoGestion est installe et demarre automatiquement avec Windows.%n%nSur les telephones (meme Wi-Fi), utilisez l'adresse donnee par le raccourci « Adresse pour les telephones » du menu Demarrer.
+fr.FinishedLabel=FasoGestion est installé et démarre automatiquement avec Windows.%n%nSur les téléphones (même Wi-Fi), utilisez l'adresse donnée par le raccourci « Adresse pour les téléphones » du menu Démarrer.
 
 [Code]
 var
@@ -92,15 +90,15 @@ end;
 procedure InitializeWizard;
 begin
   PageEntreprise := CreateInputQueryPage(wpSelectDir,
-    'Votre entreprise', 'Ces informations creent votre entreprise dans FasoGestion.',
-    'Le code entreprise est demande a chaque connexion (2 a 30 lettres ou chiffres, sans espace, par exemple WK).');
+    'Votre entreprise', 'Ces informations créent votre entreprise dans FasoGestion.',
+    'Le code entreprise est demandé à chaque connexion (2 à 30 lettres ou chiffres, sans espace, par exemple WK).');
   PageEntreprise.Add('Nom de l''entreprise ou de la boutique :', False);
   PageEntreprise.Add('Code entreprise :', False);
   PageEntreprise.Values[1] := 'BOUTIQUE';
 
   PageAdmin := CreateInputQueryPage(PageEntreprise.ID,
     'Premier administrateur', 'Ce compte a tous les droits : notez bien son mot de passe.',
-    'Le mot de passe doit contenir au moins 8 caracteres.');
+    'Le mot de passe doit contenir au moins 8 caractères.');
   PageAdmin.Add('Identifiant :', False);
   PageAdmin.Add('Mot de passe :', True);
   PageAdmin.Add('Mot de passe (confirmation) :', True);
@@ -139,7 +137,7 @@ begin
     end
     else if not CodeValide(Trim(PageEntreprise.Values[1])) then
     begin
-      MsgBox('Le code entreprise doit contenir de 2 a 30 lettres ou chiffres, sans espace ni accent.', mbError, MB_OK);
+      MsgBox('Le code entreprise doit contenir de 2 à 30 lettres ou chiffres, sans espace ni accent.', mbError, MB_OK);
       Result := False;
     end;
   end
@@ -152,12 +150,12 @@ begin
     end
     else if Length(PageAdmin.Values[1]) < 8 then
     begin
-      MsgBox('Le mot de passe doit contenir au moins 8 caracteres.', mbError, MB_OK);
+      MsgBox('Le mot de passe doit contenir au moins 8 caractères.', mbError, MB_OK);
       Result := False;
     end
     else if PageAdmin.Values[1] <> PageAdmin.Values[2] then
     begin
-      MsgBox('Les deux mots de passe sont differents.', mbError, MB_OK);
+      MsgBox('Les deux mots de passe sont différents.', mbError, MB_OK);
       Result := False;
     end;
   end;
@@ -211,7 +209,7 @@ begin
   if Parametres <> '' then
     Arguments := Arguments + ' -Parametres "' + Parametres + '"';
 
-  WizardForm.StatusLabel.Caption := 'Configuration de la base et du service FasoGestion (une a deux minutes)...';
+  WizardForm.StatusLabel.Caption := 'Configuration de la base et du service FasoGestion (une à deux minutes)...';
   WizardForm.ProgressGauge.Style := npbstMarquee;
   try
     Reussi := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Arguments, '',
@@ -226,9 +224,9 @@ begin
     CodeSortie := 10;
     Journal := ExpandConstant('{commonappdata}\FasoGestion\journaux');
     SuppressibleMsgBox('La configuration de FasoGestion n''a pas abouti.' + #13#10#13#10
-      + 'Le detail se trouve dans le dossier :' + #13#10 + Journal + #13#10#13#10
-      + 'Corrigez la cause indiquee a la fin du dernier fichier "installation-..." puis relancez cet installateur : '
-      + 'il reprendra ou il s''est arrete.', mbCriticalError, MB_OK, IDOK);
+      + 'Le détail se trouve dans le dossier :' + #13#10 + Journal + #13#10#13#10
+      + 'Corrigez la cause indiquée à la fin du dernier fichier « installation-... » puis relancez cet installateur : '
+      + 'il reprendra là où il s''est arrêté.', mbCriticalError, MB_OK, IDOK);
   end;
 end;
 

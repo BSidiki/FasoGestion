@@ -106,7 +106,7 @@ try {
     if (-not (Get-Service -Name 'FasoGestion' -ErrorAction SilentlyContinue)) {
         Etape 'Service Windows FasoGestion (serveur et interface)'
         Lancer (Join-Path $Programme 'FasoGestion.exe') @('install')
-        Lancer 'sc.exe' @('config', 'FasoGestion', 'obj=', 'NT AUTHORITY\NetworkService', 'password=', '""')
+        Lancer 'sc.exe' @('config', 'FasoGestion', 'obj=', 'NT AUTHORITY\NetworkService')
     }
 
     Etape 'Pare-feu : acces depuis les telephones du reseau local'
