@@ -60,3 +60,26 @@ INSERT INTO product_units(id,store_id,product_id,unit_id,conversion_factor,is_ba
  (pg_temp.id('SX_riz_kg'),pg_temp.id('SX'),pg_temp.id('SX_riz'),(SELECT id FROM units WHERE code='KG'),1,true,600);
 SELECT fn_stock_initial(pg_temp.id('SX'),pg_temp.id('SX_D'),pg_temp.id('SX_riz'),100,500,pg_temp.id('SX_admin'));
 UPDATE subscriptions SET status = 'EXPIRED' WHERE id = pg_temp.id('SX_SUB');
+
+-- ===== Etape 5 : roles et permissions (Spring Security) =====
+-- S1 : ADMIN = toutes les permissions ; VENDEUR = vendre et consulter ; stagiaire sans role ; ancien inactif.
+INSERT INTO roles(id,store_id,code,name,system_role) VALUES
+ (pg_temp.id('R_ADMIN'),  pg_temp.id('S1'),'ADMIN','Administrateur',true),
+ (pg_temp.id('R_VENDEUR'),pg_temp.id('S1'),'VENDEUR','Vendeur',true),
+ (pg_temp.id('RX_ADMIN'), pg_temp.id('SX'),'ADMIN','Administrateur',true);
+INSERT INTO role_permissions(role_id,permission_id)
+SELECT r.id, p.id FROM permissions p CROSS JOIN (VALUES (pg_temp.id('R_ADMIN')),(pg_temp.id('RX_ADMIN'))) r(id);
+INSERT INTO role_permissions(role_id,permission_id)
+SELECT pg_temp.id('R_VENDEUR'), id FROM permissions
+ WHERE code IN ('SALE_CREATE','SALE_VALIDATE','PRODUCT_READ','STOCK_READ');
+INSERT INTO users(id,store_id,username,password_hash) VALUES
+ (pg_temp.id('stagiaire'),pg_temp.id('S1'),'stagiaire','x');
+INSERT INTO users(id,store_id,username,password_hash,active) VALUES
+ (pg_temp.id('ancien'),pg_temp.id('S1'),'ancien','x',false);
+INSERT INTO user_roles(store_id,user_id,role_id) VALUES
+ (pg_temp.id('S1'),pg_temp.id('admin'),pg_temp.id('R_ADMIN')),
+ (pg_temp.id('S1'),pg_temp.id('vendeur_pv2'),pg_temp.id('R_VENDEUR')),
+ (pg_temp.id('S1'),pg_temp.id('ancien'),pg_temp.id('R_ADMIN')),
+ (pg_temp.id('SX'),pg_temp.id('SX_admin'),pg_temp.id('RX_ADMIN'));
+INSERT INTO suppliers(id,store_id,code,name) VALUES (pg_temp.id('F1'),pg_temp.id('S1'),'F1','Grossiste Sankara');
+-- les mots de passe (BCrypt) sont poses par ItDatabase apres ce script : voir ItDatabase.PASSWORD

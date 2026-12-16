@@ -157,5 +157,6 @@ Filet de sécurité : si une contrainte différée échoue quand même au COMMIT
 Lancement : `mvn verify` (voir le README pour les variables de connexion).
 
 ## 8. Ce qui reste à décider ou à faire
-- **Identité :** `CurrentUserResolver` lit provisoirement les en-têtes `X-FG-User` et `X-FG-Store`. Spring Security le remplacera à l'étape 5, sans changer la signature des services.
+- ~~**Identité :** en-têtes provisoires `X-FG-User` et `X-FG-Store`.~~ Fait à l'étape 5 : Spring Security et jeton de connexion, voir [ETAPE5_API.md](ETAPE5_API.md).
+- **V7 (étape 5) :** en-têtes des documents figés hors brouillon (FG006), sans nouveau code d'erreur.
 - **Option V7, non nécessaire aujourd'hui :** FG005 couvre aussi « document introuvable », et FG004 couvre aussi « utilisateur non autorisé sur cette boutique ». Le service vérifie déjà l'existence (404) et Spring Security vérifiera l'accès à la boutique (403) avant l'appel, donc la base ne sert que de dernier rempart. Si l'on veut des codes distincts côté base, une V7 pourrait introduire FG012 (introuvable) et FG013 (accès refusé).

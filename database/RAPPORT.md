@@ -1,4 +1,6 @@
-# FasoGestion : pack SQL vérifié (V1 à V6)
+# FasoGestion : pack SQL vérifié (V1 à V7)
+
+> V7 (étape 5) est décrite dans la section « V7 : en-têtes figés hors brouillon ». V1 à V6 restent identiques.
 
 **Résultat :** le pack passe **178 tests sur 178** sur PostgreSQL 16. Ces tests incluent :
 - 14 tests de concurrence avec de vraies sessions en parallèle ;
@@ -184,6 +186,14 @@ Les documents sont saisis en `DRAFT`, puis validés **uniquement** par `fn_valid
 - La base applique la politique, mais l'authenticité de la licence (signature de `licenses`) reste vérifiée par l'application, qui met à jour `subscriptions`.
 
 **Correctif de V5 au passage** : le rôle applicatif ne pouvait pas créer d'utilisateur, à cause d'un droit d'exécution manquant sur le contrôle de quota. C'est corrigé dans V6, et un test le vérifie maintenant avec le rôle applicatif.
+
+## V7 : en-têtes figés hors brouillon (C31, étape 5)
+
+**Constat :** V4 fige les lignes d'un document validé (FG006), mais le rôle applicatif garde le droit `UPDATE` sur les colonnes non protégées de l'en-tête. Une vente validée pouvait donc voir son total, son client (donc la dette), son dépôt ou son numéro modifiés après coup, sans mouvement de stock ni de paiement correspondant.
+
+**Règle :** hors brouillon, seules les colonnes de suivi restent modifiables (statut, validation, annulation, montant payé, notes, motif). Toute autre colonne d'en-tête renvoie FG006. Ventes, achats, réceptions, retours, transferts et inventaires sont couverts par un seul trigger générique (`trg_header_frozen_after_draft`). Les fonctions de V4 à V6 ne touchent que des colonnes autorisées : rien ne change pour elles. Aucun nouveau code d'erreur.
+
+**Tests :** `tests/17_v7_headers.sql`, 12 tests (refus sur vente validée et annulée, achat reçu, réception validée ; notes et annulation toujours possibles ; brouillon entièrement modifiable). Campagne complète le 2026-12-16 : 187 tests sur 187 (sans R2, l'arrêt brutal du serveur, qui demande `PG_CRASH_CMD`).
 
 ## Droits d'accès (C28)
 

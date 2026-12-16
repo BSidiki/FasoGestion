@@ -8,3 +8,8 @@ spring:
   flyway:
     user: fasogestion_owner
     password: changer-moi
+fasogestion:
+  security:
+    # openssl rand -base64 32 ; garder la meme cle d'un demarrage a l'autre
+    jwt-secret: changer-moi-par-une-cle-base64-de-32-octets
+    cors-origins: http://localhost:4200

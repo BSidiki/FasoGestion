@@ -22,13 +22,13 @@ import org.springframework.jdbc.UncategorizedSQLException;
 class MigrationContractIT extends AbstractIT {
 
     @Test
-    void flywayAppliqueV1aV6AvecLeProprietaire() {
+    void flywayAppliqueV1aV7AvecLeProprietaire() {
         List<String> rows = jdbc.sql("""
                 SELECT version || ':' || success || ':' || installed_by FROM flyway_schema_history
                  WHERE version IS NOT NULL ORDER BY installed_rank""").query(String.class).list();
         assertThat(rows).containsExactly("1:true:fasogestion_owner", "2:true:fasogestion_owner",
                 "3:true:fasogestion_owner", "4:true:fasogestion_owner", "5:true:fasogestion_owner",
-                "6:true:fasogestion_owner");
+                "6:true:fasogestion_owner", "7:true:fasogestion_owner");
     }
 
     @Test

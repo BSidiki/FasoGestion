@@ -57,11 +57,23 @@ class ErrorTranslationIT extends AbstractIT {
     }
 
     @Test
-    void fg004_vendeurHorsDeSaBoutique_422() throws Exception {
+    void fg004_especesSansSessionDeCaisse_422() throws Exception {
         UUID sale = draftSale(S1, PV1, D1, C1, ADMIN, new Line(RIZ_KG, "1", "1250"));
-        Http r = post("/api/sales/" + sale + "/checkout", S1, VENDEUR_PV2, checkoutBody("[]"));
+        Http r = post("/api/sales/" + sale + "/checkout", S1, ADMIN,
+                "{\"payments\":[{\"method\":\"CASH\",\"amount\":1250}]}");
         assertThat(r.status()).isEqualTo(422);
         assertThat(r.body().get("code").asString()).isEqualTo("FG004");
+        assertThat(saleStatus(sale)).isEqualTo("DRAFT");
+    }
+
+    /** Etape 5 : la boutique est verifiee par l'application AVANT la base (403) ; FG004 reste le dernier rempart. */
+    @Test
+    void vendeurHorsDeSaBoutique_403AvantLaBase_etFg004SiOnContourneLApplication() throws Exception {
+        UUID sale = draftSale(S1, PV1, D1, C1, ADMIN, new Line(RIZ_KG, "1", "1250"));
+        Http r = post("/api/sales/" + sale + "/checkout", S1, VENDEUR_PV2, checkoutBody("[]"));
+        assertThat(r.status()).isEqualTo(403);
+        assertThat(r.body().get("code").asString()).isEqualTo("ACCESS_DENIED");
+        assertFg(FgError.FG004, () -> tx.executeWithoutResult(s -> sql.validateSale(sale, VENDEUR_PV2)));
     }
 
     @Test

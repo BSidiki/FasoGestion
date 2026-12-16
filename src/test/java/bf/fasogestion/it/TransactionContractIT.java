@@ -73,7 +73,7 @@ class TransactionContractIT extends AbstractIT {
     }
 
     @Test
-    void annulationAvecPaiements_204_puisStockRestitue() throws Exception {
+    void annulationAvecPaiements_200_puisStockRestitue() throws Exception {
         BigDecimal stockAvant = stock(D1, RIZ);
         UUID sale = draftSale(S1, PV1, D1, C1, ADMIN, new Line(RIZ_KG, "3", "1250"));
         assertThat(post("/api/sales/" + sale + "/checkout", S1, ADMIN, "{\"cashSessionId\":\"" + SESS1
@@ -82,7 +82,8 @@ class TransactionContractIT extends AbstractIT {
         assertThat(refus.status()).isEqualTo(409);
         assertThat(refus.body().get("code").asString()).isEqualTo("FG002");
         Http ok = post("/api/sales/" + sale + "/cancel", S1, ADMIN, "{\"reason\":\"Erreur de saisie\",\"cancelPayments\":true}");
-        assertThat(ok.status()).isEqualTo(204);
+        assertThat(ok.status()).isEqualTo(200);
+        assertThat(ok.body().get("status").asString()).isEqualTo("CANCELLED");
         assertThat(saleStatus(sale)).isEqualTo("CANCELLED");
         assertThat(stock(D1, RIZ)).isEqualByComparingTo(stockAvant);
     }
