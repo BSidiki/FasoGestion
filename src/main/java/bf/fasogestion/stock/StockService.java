@@ -55,6 +55,14 @@ public class StockService {
 
     public record LocationView(UUID id, String code, String name, String type, boolean active) {}
 
+    /**
+     * Boutique (point de vente) accessible a l'utilisateur, avec son depot par defaut et les depots qui
+     * lui sont rattaches : l'ecran de vente en a besoin pour choisir la boutique et le depot.
+     */
+    public record StoreLocationView(UUID id, String code, String name, String address, String phone,
+                                    boolean active, boolean isDefault, UUID defaultStockLocationId,
+                                    List<UUID> stockLocationIds) {}
+
     /** Quantite en unite de base du produit (kg, piece...). */
     public record InitialStock(@NotNull UUID stockLocationId, @NotNull UUID productId,
                                @NotNull @Positive BigDecimal quantity, @NotNull @PositiveOrZero BigDecimal unitCost) {}
@@ -67,6 +75,33 @@ public class StockService {
         return stockLocations.findByStoreId(user.storeId(), Sort.by("code")).stream()
                 .map(l -> new LocationView(l.getId(), l.getCode(), l.getName(), l.getLocationType().name(), l.getActive()))
                 .toList();
+    }
+
+    /** Boutiques de l'entreprise, limitees a celles de l'utilisateur (user_store_locations, vide = toutes). */
+    @Transactional(readOnly = true)
+    public List<StoreLocationView> storeLocations(CurrentUser user) {
+        return jdbc.sql("\n" + """
+                SELECT sl.id, sl.code, sl.name, sl.address, sl.phone, sl.active, sl.is_default,
+                       (SELECT l.stock_location_id FROM store_location_stock_locations l
+                         WHERE l.store_location_id = sl.id AND l.is_default LIMIT 1) AS default_stock,
+                       ARRAY(SELECT l.stock_location_id FROM store_location_stock_locations l
+                              WHERE l.store_location_id = sl.id ORDER BY l.is_default DESC) AS stocks
+                  FROM store_locations sl
+                 WHERE sl.store_id = :store
+                   AND (NOT EXISTS (SELECT 1 FROM user_store_locations u WHERE u.store_id = :store AND u.user_id = :user)
+                        OR sl.id IN (SELECT u.store_location_id FROM user_store_locations u
+                                      WHERE u.store_id = :store AND u.user_id = :user))
+                 ORDER BY sl.is_default DESC, sl.code""")
+                .param("store", user.storeId()).param("user", user.userId())
+                .query((rs, i) -> {
+                    java.sql.Array arr = rs.getArray("stocks");
+                    List<UUID> stocks = arr == null ? List.of() : List.of((UUID[]) arr.getArray());
+                    return new StoreLocationView(rs.getObject("id", UUID.class), rs.getString("code"),
+                            rs.getString("name"), rs.getString("address"), rs.getString("phone"),
+                            rs.getBoolean("active"), rs.getBoolean("is_default"),
+                            rs.getObject("default_stock", UUID.class), stocks);
+                })
+                .list();
     }
 
     @Transactional(readOnly = true)

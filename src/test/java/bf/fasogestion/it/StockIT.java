@@ -58,4 +58,18 @@ class StockIT extends AbstractIT {
         assertThat(r.body().get("code").asString()).isEqualTo("VALIDATION");
         assertThat(get("/api/stock-locations", S1, VENDEUR_PV2).body()).hasSize(2);
     }
+
+    @Test
+    void boutiquesAccessibles_limiteesAuPerimetreDeLUtilisateur() throws Exception {
+        Http all = get("/api/store-locations", S1, ADMIN);
+        assertThat(all.status()).isEqualTo(200);
+        assertThat(all.body()).hasSize(2);
+        assertThat(all.body().get(0).get("code").asString()).isEqualTo("PV1");
+        assertThat(all.body().get(0).get("isDefault").asBoolean()).isTrue();
+        assertThat(all.body().get(0).get("defaultStockLocationId").asString()).isEqualTo(D1.toString());
+        assertThat(all.body().get(0).get("stockLocationIds")).hasSize(1);
+        Http mine = get("/api/store-locations", S1, VENDEUR_PV2);
+        assertThat(mine.body()).hasSize(1);
+        assertThat(mine.body().get(0).get("code").asString()).isEqualTo("PV2");
+    }
 }
