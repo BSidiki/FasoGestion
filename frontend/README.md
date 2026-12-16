@@ -44,9 +44,9 @@ Le menu n'affiche que ce que les permissions de l'utilisateur autorisent ; le se
    Répondez `O` (Oui) si la question est posée.
 
 ### 2. Une seule fois : installer les modules de l'interface (Internet nécessaire)
-Dans le dossier du clone git (celui qui contient `pom.xml`), par exemple :
+Dans le dossier du clone git (celui qui contient `pom.xml`, par exemple `D:\FasoGestion`) :
 ```powershell
-cd C:\Users\VotreNom\FasoGestion
+cd D:\FasoGestion
 git pull
 cd frontend
 npm install
@@ -57,13 +57,13 @@ modifie `frontend\package.json`.
 ### 3. À chaque utilisation
 1. **Démarrer le backend** dans une première fenêtre PowerShell, comme d'habitude, depuis le dossier qui contient `pom.xml` :
    ```powershell
-   cd C:\Users\VotreNom\FasoGestion
+   cd D:\FasoGestion
    mvn spring-boot:run
    ```
    Attendre la ligne `Started FasoGestionApplication`.
 2. **Démarrer l'interface** dans une **deuxième** fenêtre PowerShell :
    ```powershell
-   cd C:\Users\VotreNom\FasoGestion\frontend
+   cd D:\FasoGestion\frontend
    npm start
    ```
    Attendre `Local: http://localhost:4200/`.
