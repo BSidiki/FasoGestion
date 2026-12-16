@@ -18,6 +18,7 @@ export interface Problem {
   code?: string;
   retryable?: boolean;
   hint?: string;
+  dbMessage?: string;
 }
 
 // ------------------------------------------------------------ connexion, licence
@@ -51,6 +52,18 @@ export interface LicenseStatus {
   maxLocations: number | null;
   canSell: boolean;
   canManageUsersAndLocations: boolean;
+  storeCode: string;
+  storeName: string;
+  planName: string | null;
+  billingPeriod: 'MONTHLY' | 'YEARLY' | null;
+  startsAt: string | null;
+  /** Numéro de la clé enregistrée (null pour un abonnement posé par l'éditeur). */
+  licenseSerial: string | null;
+  activatedAt: string | null;
+  /** Code à communiquer à l'éditeur pour obtenir une clé (identifiant de l'entreprise). */
+  installationCode: Uuid;
+  /** Vrai si le serveur vérifie les clés avec la clé de TEST du dépôt. */
+  testKey: boolean;
 }
 
 // ------------------------------------------------------------ referentiels

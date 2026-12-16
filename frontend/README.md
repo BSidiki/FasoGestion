@@ -22,7 +22,8 @@ Angular 22, composants autonomes, signaux, formulaires simples. Aucune autre dé
 | Stock | État par dépôt et valeur, alertes, journal des mouvements, stock initial, pertes et casse |
 | Transferts, inventaires | Entre dépôts ; inventaire avec chargement du stock théorique et correction à la validation |
 | Utilisateurs et rôles | Comptes, rôles, permissions, boutiques autorisées, mot de passe |
-| Mon compte | Licence, changement de mot de passe |
+| Licence | État de l'abonnement, code d'installation à envoyer au fournisseur, saisie de la clé reçue (administrateur) |
+| Mon compte | Résumé de la licence, changement de mot de passe |
 
 Le menu n'affiche que ce que les permissions de l'utilisateur autorisent ; le serveur revérifie tout.
 

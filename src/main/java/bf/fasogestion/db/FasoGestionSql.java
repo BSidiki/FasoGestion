@@ -200,6 +200,20 @@ public class FasoGestionSql {
 
     // ------------------------------------------------------------------ mecanique
 
+    // ------------------------------------------------------------------ licence (V9)
+
+    /**
+     * Enregistre une cle dont la signature a DEJA ete verifiee (LicenseKeyVerifier) et en fait l'abonnement
+     * courant. FG012 si la cle est deja enregistree, expiree, raccourcit la licence ou vise une formule inconnue.
+     */
+    public UUID activateLicense(UUID storeId, UUID userId, bf.fasogestion.license.LicenseKey key) {
+        prepare();
+        return jdbc.sql("SELECT fn_activate_license(?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?, ?)")
+                .params(storeId, userId, key.serial(), key.payload(), key.text(), key.planCode(), key.billingPeriod(),
+                        key.startsAt(), key.endsAt(), key.issuedAt())
+                .query(UUID.class).single();
+    }
+
     private void call(String sql, Object... params) {
         prepare();
         jdbc.sql(sql).params(params).query((rs, i) -> 1).list();

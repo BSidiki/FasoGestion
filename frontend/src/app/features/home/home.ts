@@ -51,7 +51,7 @@ import { RefData } from '../../core/refdata';
         </a>
       }
       @if (refData.license(); as l) {
-        <a class="tile" routerLink="/compte">
+        <a class="tile" routerLink="/licence">
           <span class="tile-label">Licence</span>
           <span class="tile-value small">{{ l.state | label }}</span>
           @if (l.endsAt) { <span class="muted">jusqu'au {{ l.endsAt | dt: true }}</span> }

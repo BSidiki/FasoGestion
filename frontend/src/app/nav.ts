@@ -48,7 +48,8 @@ export const NAV: NavGroup[] = [
     title: 'Administration',
     items: [
       { path: '/utilisateurs', label: 'Utilisateurs et rôles', perms: ['USER_MANAGE'] },
-      { path: '/compte', label: 'Mon compte et licence', perms: [] },
+      { path: '/licence', label: 'Licence', perms: [] },
+      { path: '/compte', label: 'Mon compte', perms: [] },
     ],
   },
 ];

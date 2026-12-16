@@ -1,0 +1,9 @@
+CLES DE TEST UNIQUEMENT
+
+cle-TEST-privee.txt est publique (elle est dans le depot) : n'importe qui peut fabriquer des licences avec.
+Elle sert aux essais et aux tests automatiques. Le serveur l'utilise tant que fasogestion.license.public-key
+est vide, et l'ecran Licence affiche alors un bandeau "Cles de TEST".
+
+Avant la premiere installation chez un client : generer la vraie paire de l'editeur
+(java tools\licence\FasoLicence.java cles D:\FasoGestion-editeur), garder la cle privee hors du depot,
+et mettre la cle publique dans application.yml. Voir docs/LICENCE.md.

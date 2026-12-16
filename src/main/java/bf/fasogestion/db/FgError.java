@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.http.HttpStatus;
 
 /**
- * Codes d'erreur metier leves par PostgreSQL (SQLSTATE FG001 a FG011, migrations V4 a V6).
+ * Codes d'erreur metier leves par PostgreSQL (SQLSTATE FG001 a FG012, migrations V4 a V9).
  * Ce tableau est LE contrat : un nouveau code ajoute en V7+ doit d'abord etre ajoute ici
  * (un test verifie que chaque code present dans les migrations est connu de cette enumeration).
  */
@@ -31,7 +31,9 @@ public enum FgError {
     FG010(HttpStatus.UNPROCESSABLE_CONTENT, "Categorie invalide",
             "Une categorie ne peut pas etre placee sous l'une de ses sous-categories."),
     FG011(HttpStatus.FORBIDDEN, "Licence expiree ou absente",
-            "Cette operation demande une licence valide. Renouvelez votre licence.");
+            "Cette operation demande une licence valide. Renouvelez votre licence."),
+    FG012(HttpStatus.UNPROCESSABLE_CONTENT, "Cle de licence refusee",
+            "Cette cle de licence ne peut pas etre enregistree.");
 
     private final HttpStatus httpStatus;
     private final String title;

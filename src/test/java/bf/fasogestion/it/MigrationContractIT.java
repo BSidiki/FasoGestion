@@ -22,14 +22,14 @@ import org.springframework.jdbc.UncategorizedSQLException;
 class MigrationContractIT extends AbstractIT {
 
     @Test
-    void flywayAppliqueV1aV8AvecLeProprietaire() {
+    void flywayAppliqueV1aV9AvecLeProprietaire() {
         List<String> rows = jdbc.sql("""
                 SELECT version || ':' || success || ':' || installed_by FROM flyway_schema_history
                  WHERE version IS NOT NULL ORDER BY installed_rank""").query(String.class).list();
         assertThat(rows).containsExactly("1:true:fasogestion_owner", "2:true:fasogestion_owner",
                 "3:true:fasogestion_owner", "4:true:fasogestion_owner", "5:true:fasogestion_owner",
                 "6:true:fasogestion_owner", "7:true:fasogestion_owner",
-                "8:true:fasogestion_owner");
+                "8:true:fasogestion_owner", "9:true:fasogestion_owner");
     }
 
     @Test
@@ -39,7 +39,7 @@ class MigrationContractIT extends AbstractIT {
             String[] p = line.trim().split("\\s+");
             byte[] content = new ClassPathResource("db/migration/" + p[1]).getContentAsByteArray();
             String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
-            assertThat(sha).as(p[1] + " a ete modifie : V1..V7 sont figees, passer par une nouvelle version").isEqualTo(p[0]);
+            assertThat(sha).as(p[1] + " a ete modifie : les migrations publiees sont figees, passer par une nouvelle version").isEqualTo(p[0]);
         }
     }
 
@@ -51,7 +51,7 @@ class MigrationContractIT extends AbstractIT {
             Matcher m = p.matcher(r.getContentAsString(StandardCharsets.UTF_8));
             while (m.find()) inSql.add(m.group(1));
         }
-        assertThat(inSql).hasSize(11);
+        assertThat(inSql).hasSize(12);
         for (String code : inSql) assertThat(FgError.fromSqlState(code)).as(code).isPresent();
     }
 

@@ -16,3 +16,6 @@ src/main/resources/application-local.yml
 # Archives et fichiers système
 *.zip
 .DS_Store
+
+# Cle privee de l editeur (licences) : ne JAMAIS la mettre dans le depot
+editeur-cle-privee.txt

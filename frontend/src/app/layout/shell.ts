@@ -38,12 +38,13 @@ import { NAV } from '../nav';
           @if (l.state === 'GRACE') {
             <div class="banner warn">
               Votre abonnement est arrivé à échéance. Les ventes restent possibles jusqu'au {{ l.restrictedFrom | dt: true }} :
-              pensez à le renouveler.
+              pensez à le renouveler. <a routerLink="/licence">Enregistrer une nouvelle clé</a>
             </div>
           } @else if (l.state === 'EXPIRED' || l.state === 'NONE') {
             <div class="banner error">
               Licence {{ l.state === 'NONE' ? 'absente' : 'expirée' }} : la consultation, les encaissements de dettes et la caisse
-              restent possibles, mais pas les nouvelles ventes ni les achats. Contactez votre fournisseur FasoGestion.
+              restent possibles, mais pas les nouvelles ventes ni les achats. Contactez votre fournisseur FasoGestion,
+              puis <a routerLink="/licence">enregistrez la clé reçue</a>.
             </div>
           }
         }
