@@ -20,7 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public class DocumentLocks {
 
-    private static final Set<String> TABLES = Set.of("sales", "purchases", "goods_receipts");
+    private static final Set<String> TABLES = Set.of("sales", "purchases", "goods_receipts", "sales_returns",
+            "stock_transfers", "inventory_counts");
 
     private final JdbcClient jdbc;
 

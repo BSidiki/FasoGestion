@@ -13,49 +13,46 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.hibernate.annotations.DynamicInsert;
-import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * Table cash_movements. Colonnes protegees en insertable=false/updatable=false ; @DynamicUpdate n'envoie que les
- * colonnes modifiees, pour ne jamais ecraser une valeur posee par une fonction SQL.
+ * Table cash_movements : ajout seul depuis V8 (apports et retraits manuels) ; aucune colonne n'est modifiable.
  * Fichier genere a partir du catalogue PostgreSQL V1..V6, puis maintenu a la main.
  */
 @Entity
 @DynamicInsert
-@DynamicUpdate
 @Table(name = "cash_movements")
 public class CashMovement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @Column(name = "store_id", nullable = false, updatable = false)
     private UUID storeId;
 
-    @Column(name = "cash_session_id", nullable = false)
+    @Column(name = "cash_session_id", nullable = false, updatable = false)
     private UUID cashSessionId;
 
-    @Column(name = "payment_id")
+    @Column(name = "payment_id", updatable = false)
     private UUID paymentId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "movement_type", nullable = false, length = 20)
+    @Column(name = "movement_type", nullable = false, length = 20, updatable = false)
     private CashMovementType movementType;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "direction", nullable = false, length = 5)
+    @Column(name = "direction", nullable = false, length = 5, updatable = false)
     private PaymentDirection direction;
 
-    @Column(name = "amount", nullable = false, precision = 15, scale = 2)
+    @Column(name = "amount", nullable = false, precision = 15, scale = 2, updatable = false)
     private BigDecimal amount;
 
     /** Laisse a NULL : la base pose now() a l'INSERT (@DynamicInsert). Relire l'entite pour la voir. */
-    @Column(name = "occurred_at", nullable = false)
+    @Column(name = "occurred_at", nullable = false, updatable = false)
     private OffsetDateTime occurredAt;
 
-    @Column(name = "description")
+    @Column(name = "description", updatable = false)
     private String description;
 
     protected CashMovement() {}

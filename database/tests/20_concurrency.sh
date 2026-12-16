@@ -130,6 +130,31 @@ check "C9 X sous Y et Y sous X en parallele : le second est refuse, pas de cycle
   "$(grep -q FG010 "$TMP/c9b" && echo true || echo false) AND (SELECT parent_id FROM categories WHERE id=test.id('catY')) IS NULL" \
   "$(head -c 160 "$TMP/c9b")"
 
+# ---------- C10 (V8) : cloture de caisse et encaissement especes simultanes ----------
+"${P[@]}" >/dev/null <<'SQL'
+INSERT INTO customers(id,store_id,code,name) VALUES (test.id('C10'),test.id('S1'),'C10','Client C10');
+INSERT INTO cash_registers(id,store_id,store_location_id,code,name) VALUES (test.id('CAISSE10'),test.id('S1'),test.id('PV1'),'C10','Caisse C10');
+SELECT fn_open_cash_session(test.id('CAISSE10'), test.id('admin'), 1000);
+SQL
+S10=$("${P[@]}" -c "SELECT id FROM cash_sessions WHERE cash_register_id=test.id('CAISSE10') AND status='OPEN'")
+# a) encaissement en cours (2 s) pendant la cloture : la cloture attend et le compte
+( "${P[@]}" -c "BEGIN; SELECT fn_record_payment(test.id('S1'),test.id('admin'),'IN','CASH',500,p_customer=>test.id('C10'),p_cash_session=>'$S10'); SELECT pg_sleep(2); COMMIT;" >"$TMP/c10a" 2>&1 ) &
+sleep 0.5
+( "${P[@]}" -c "SELECT fn_close_cash_session('$S10', test.id('admin'), 1500);" >"$TMP/c10b" 2>&1 ) &
+wait
+check "C10 encaissement en cours pendant la cloture : la cloture l'attend et le compte (attendu 1 500, ecart 0)" \
+  "(SELECT status='CLOSED' AND expected_closing_amount=1500 AND difference_amount=0 FROM cash_sessions WHERE id='$S10')" \
+  "$(cat "$TMP/c10a" "$TMP/c10b" | grep ERROR | head -c 160)"
+# b) cloture en cours (2 s) pendant un encaissement : l'encaissement attend puis est refuse
+S10=$("${P[@]}" -c "SELECT fn_open_cash_session(test.id('CAISSE10'), test.id('admin'), 0)")
+( "${P[@]}" -c "BEGIN; SELECT fn_close_cash_session('$S10', test.id('admin'), 0); SELECT pg_sleep(2); COMMIT;" >"$TMP/c10c" 2>&1 ) &
+sleep 0.5
+( "${P[@]}" -c "SELECT fn_record_payment(test.id('S1'),test.id('admin'),'IN','CASH',700,p_customer=>test.id('C10'),p_cash_session=>'$S10');" >"$TMP/c10d" 2>&1 ) &
+wait
+check "C10 cloture en cours pendant un encaissement especes : l'encaissement est refuse (FG002), aucun mouvement apres cloture" \
+  "$(grep -q FG002 "$TMP/c10d" && echo true || echo false) AND NOT EXISTS (SELECT 1 FROM cash_movements WHERE cash_session_id='$S10') AND (SELECT expected_closing_amount=0 FROM cash_sessions WHERE id='$S10')" \
+  "$(head -c 160 "$TMP/c10d")"
+
 # ---------- Coherence finale ----------
 check "Coherence finale : somme des mouvements = stock pour chaque (depot, produit)" \
   "NOT EXISTS (SELECT 1 FROM stock_balances sb LEFT JOIN (SELECT stock_location_id, product_id, sum(quantity_delta) q FROM stock_movements GROUP BY 1,2) m USING (stock_location_id, product_id) WHERE sb.quantity_on_hand <> COALESCE(m.q,0))"

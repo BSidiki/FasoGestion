@@ -22,13 +22,14 @@ import org.springframework.jdbc.UncategorizedSQLException;
 class MigrationContractIT extends AbstractIT {
 
     @Test
-    void flywayAppliqueV1aV7AvecLeProprietaire() {
+    void flywayAppliqueV1aV8AvecLeProprietaire() {
         List<String> rows = jdbc.sql("""
                 SELECT version || ':' || success || ':' || installed_by FROM flyway_schema_history
                  WHERE version IS NOT NULL ORDER BY installed_rank""").query(String.class).list();
         assertThat(rows).containsExactly("1:true:fasogestion_owner", "2:true:fasogestion_owner",
                 "3:true:fasogestion_owner", "4:true:fasogestion_owner", "5:true:fasogestion_owner",
-                "6:true:fasogestion_owner", "7:true:fasogestion_owner");
+                "6:true:fasogestion_owner", "7:true:fasogestion_owner",
+                "8:true:fasogestion_owner");
     }
 
     @Test
@@ -38,7 +39,7 @@ class MigrationContractIT extends AbstractIT {
             String[] p = line.trim().split("\\s+");
             byte[] content = new ClassPathResource("db/migration/" + p[1]).getContentAsByteArray();
             String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
-            assertThat(sha).as(p[1] + " a ete modifie : V1..V6 sont figees, passer par une V7").isEqualTo(p[0]);
+            assertThat(sha).as(p[1] + " a ete modifie : V1..V7 sont figees, passer par une nouvelle version").isEqualTo(p[0]);
         }
     }
 
