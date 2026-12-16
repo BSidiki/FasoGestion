@@ -1,26 +1,38 @@
 package bf.fasogestion.security;
 
-import jakarta.servlet.http.HttpServletRequest;
-import java.util.UUID;
+import bf.fasogestion.security.UserAuthenticationConverter.UserAuthentication;
+import org.springframework.core.MethodParameter;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.support.WebDataBinderFactory;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.method.support.ModelAndViewContainer;
 
 /**
- * PROVISOIRE (etape 3) : lit l'utilisateur dans les en-tetes X-FG-User et X-FG-Store.
- * A remplacer a l'etape 5 par Spring Security (jeton de session) : la signature reste la meme.
+ * Fournit le {@link CurrentUser} aux controleurs : il suffit de declarer un parametre
+ * {@code CurrentUser user}. Remplace la lecture provisoire des en-tetes X-FG-User / X-FG-Store
+ * (etape 3), qui ne sont plus lus du tout.
  */
 @Component
-public class CurrentUserResolver {
+public class CurrentUserResolver implements HandlerMethodArgumentResolver {
 
-    public CurrentUser resolve(HttpServletRequest request) {
-        try {
-            return new CurrentUser(UUID.fromString(request.getHeader("X-FG-User")),
-                    UUID.fromString(request.getHeader("X-FG-Store")));
-        } catch (RuntimeException e) {
-            throw new UnauthenticatedException();
-        }
+    public static CurrentUser current() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth instanceof UserAuthentication ua) return ua.getPrincipal();
+        throw new AuthenticationCredentialsNotFoundException("Utilisateur non identifie");
     }
 
-    public static class UnauthenticatedException extends RuntimeException {
-        public UnauthenticatedException() { super("Utilisateur non identifie"); }
+    @Override
+    public boolean supportsParameter(MethodParameter parameter) {
+        return CurrentUser.class.equals(parameter.getParameterType());
+    }
+
+    @Override
+    public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer mav,
+                                  NativeWebRequest request, WebDataBinderFactory binderFactory) {
+        return current();
     }
 }

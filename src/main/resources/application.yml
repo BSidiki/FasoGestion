@@ -50,3 +50,11 @@ spring:
 server:
   error:
     include-stacktrace: never
+fasogestion:
+  security:
+    # Cle HMAC des jetons de connexion, en Base64 (32 octets au moins) : openssl rand -base64 32
+    # Vide : cle temporaire tiree au demarrage (les postes doivent se reconnecter apres un redemarrage).
+    jwt-secret: ${FG_JWT_SECRET:}
+    token-ttl: ${FG_TOKEN_TTL:12h}
+    # Origines autorisees pour Angular en developpement, separees par des virgules (ex. http://localhost:4200)
+    cors-origins: ${FG_CORS_ORIGINS:}

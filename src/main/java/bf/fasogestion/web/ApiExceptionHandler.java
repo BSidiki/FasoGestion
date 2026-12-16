@@ -4,7 +4,9 @@ import bf.fasogestion.db.BusinessRuleException;
 import bf.fasogestion.db.SqlErrors;
 import bf.fasogestion.db.TransientDatabaseException;
 import bf.fasogestion.sales.DocumentNotFoundException;
-import bf.fasogestion.security.CurrentUserResolver.UnauthenticatedException;
+import bf.fasogestion.common.InvalidRequestException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import java.net.URI;
 import java.sql.SQLException;
 import java.util.Optional;
@@ -82,9 +84,26 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(pd.getStatus()).body(pd);
     }
 
-    @ExceptionHandler(UnauthenticatedException.class)
-    ResponseEntity<ProblemDetail> unauthenticated(UnauthenticatedException ex) {
+    /** Identifiants incorrects a la connexion, ou compte desactive. */
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ProblemDetail> unauthenticated(AuthenticationException ex) {
         ProblemDetail pd = technical(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Non connecte", ex.getMessage());
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
+    /** Permission absente (@PreAuthorize) ou boutique hors du perimetre de l'utilisateur. */
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ProblemDetail> denied(AccessDeniedException ex) {
+        String detail = ex.getMessage() == null || ex.getMessage().startsWith("Access Denied")
+                ? "Vous n'avez pas la permission d'effectuer cette operation." : ex.getMessage();
+        ProblemDetail pd = technical(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Acces refuse", detail);
+        return ResponseEntity.status(pd.getStatus()).body(pd);
+    }
+
+    /** Demande incoherente detectee par l'application avant tout appel a la base. */
+    @ExceptionHandler(InvalidRequestException.class)
+    ResponseEntity<ProblemDetail> invalid(InvalidRequestException ex) {
+        ProblemDetail pd = technical(HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION", "Donnees invalides", ex.getMessage());
         return ResponseEntity.status(pd.getStatus()).body(pd);
     }
 

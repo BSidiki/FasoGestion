@@ -28,7 +28,12 @@ public abstract class AbstractIT {
             RIZ_KG = Ids.of("riz_kg"), SUCRE_KG = Ids.of("sucre_kg"), RIZ = Ids.of("riz"), SUCRE = Ids.of("sucre"),
             SESS1 = Ids.of("SESS1"),
             SX = Ids.of("SX"), SX_ADMIN = Ids.of("SX_admin"), SX_PV = Ids.of("SX_PV"), SX_D = Ids.of("SX_D"),
-            SX_RIZ_KG = Ids.of("SX_riz_kg"), SP = Ids.of("SP");
+            SX_RIZ_KG = Ids.of("SX_riz_kg"), SP = Ids.of("SP"),
+            PV2 = Ids.of("PV2"), D2 = Ids.of("D2"), F1 = Ids.of("F1"), STAGIAIRE = Ids.of("stagiaire"),
+            ANCIEN = Ids.of("ancien");
+
+    /** Jetons deja obtenus, par utilisateur (une connexion par utilisateur et par campagne). */
+    private static final java.util.Map<UUID, String> TOKENS = new java.util.concurrent.ConcurrentHashMap<>();
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry r) {
@@ -93,21 +98,86 @@ public abstract class AbstractIT {
 
     protected record Http(int status, JsonNode body, HttpResponse<String> raw) {}
 
+    /** Requete authentifiee comme {@code user} (connexion par /api/auth/login, jeton Bearer). */
     protected Http post(String path, UUID store, UUID user, String body) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("Content-Type", "application/json").header("X-FG-User", user.toString())
-                .header("X-FG-Store", store.toString()).POST(HttpRequest.BodyPublishers.ofString(body)).build();
-        return send(req);
+        return send(authed(path, user).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build());
+    }
+
+    protected Http put(String path, UUID store, UUID user, String body) throws Exception {
+        return send(authed(path, user).header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(body)).build());
     }
 
     protected Http get(String path, UUID store, UUID user) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("X-FG-User", user.toString()).header("X-FG-Store", store.toString()).GET().build();
-        return send(req);
+        return send(authed(path, user).GET().build());
+    }
+
+    /** Requete sans jeton, ou avec des en-tetes libres (tests de securite). */
+    protected Http raw(String method, String path, String body, String... headers) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+        if (headers.length > 0) b.headers(headers);
+        b.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+        return send(b.build());
+    }
+
+    protected Http login(String storeCode, String username, String password) throws Exception {
+        String body = json.writeValueAsString(java.util.Map.of("storeCode", storeCode, "username", username,
+                "password", password));
+        return raw("POST", "/api/auth/login", body, "Content-Type", "application/json");
+    }
+
+    protected String token(UUID user) {
+        return TOKENS.computeIfAbsent(user, u -> {
+            try (var c = ItDatabase.ownerConnection();
+                 var ps = c.prepareStatement("SELECT s.code, u.username FROM users u JOIN stores s ON s.id = u.store_id WHERE u.id = ?")) {
+                ps.setObject(1, u);
+                try (var rs = ps.executeQuery()) {
+                    if (!rs.next()) throw new IllegalArgumentException("Utilisateur de test inconnu " + u);
+                    Http r = login(rs.getString(1), rs.getString(2), ItDatabase.PASSWORD);
+                    if (r.status() != 200) throw new IllegalStateException("Connexion refusee : " + r.raw().body());
+                    return r.body().get("token").asString();
+                }
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    protected UUID unit(String code) {
+        return jdbc.sql("SELECT id FROM units WHERE code = ?").param(code).query(UUID.class).single();
+    }
+
+    /** Objet JSON a partir de paires cle/valeur (valeurs nulles permises, listes et objets imbriques). */
+    protected static java.util.Map<String, Object> obj(Object... kv) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        return m;
+    }
+
+    protected String js(Object o) {
+        return json.writeValueAsString(o);
+    }
+
+    protected UUID id(Http r) {
+        return UUID.fromString(r.body().get("id").asString());
+    }
+
+    protected BigDecimal dec(tools.jackson.databind.JsonNode n) {
+        return new BigDecimal(n.asString());
+    }
+
+    private HttpRequest.Builder authed(String path, UUID user) {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Authorization", "Bearer " + token(user));
     }
 
     private Http send(HttpRequest req) throws Exception {
         HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
+        // diagnostic : les reponses d'erreur apparaissent dans le journal du test
+        if (r.statusCode() >= 400) System.out.println("HTTP " + r.statusCode() + " " + req.method() + " " + req.uri().getPath() + " -> " + r.body());
         JsonNode body = r.body() == null || r.body().isBlank() ? null : json.readTree(r.body());
         return new Http(r.statusCode(), body, r);
     }

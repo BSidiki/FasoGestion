@@ -20,6 +20,8 @@ public final class ItDatabase {
     public static final String OWNER_PW = "owner_it_pw";
     public static final String API = "fasogestion_api";
     public static final String API_PW = "api_it_pw";
+    /** Mot de passe de tous les utilisateurs de test (hache en BCrypt apres le chargement du jeu de donnees). */
+    public static final String PASSWORD = "Wend-Konta-2026";
 
     static final String ADMIN_URL = env("FG_IT_ADMIN_URL", "jdbc:postgresql://localhost:5432/postgres");
     static final String ADMIN_USER = env("FG_IT_ADMIN_USER", "postgres");
@@ -65,6 +67,10 @@ public final class ItDatabase {
         try (Connection c = ownerConnection(); Statement s = c.createStatement()) {
             String sql = new ClassPathResource("it_fixture.sql").getContentAsString(StandardCharsets.UTF_8);
             s.execute(sql);
+            try (var ps = c.prepareStatement("UPDATE users SET password_hash = ?")) {
+                ps.setString(1, "{bcrypt}" + new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode(PASSWORD));
+                ps.executeUpdate();
+            }
             fixtureLoaded = true;
         } catch (Exception e) {
             throw new IllegalStateException("Chargement du jeu de donnees impossible", e);
