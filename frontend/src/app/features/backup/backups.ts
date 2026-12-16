@@ -382,7 +382,7 @@ const KIND_LABELS: Record<string, string> = {
       align-items: center;
       gap: 0.5rem;
       padding: 0.5rem 0;
-      border-bottom: 1px solid #eceff1;
+      border-bottom: 1px solid var(--line);
     }
     .radio {
       display: flex;

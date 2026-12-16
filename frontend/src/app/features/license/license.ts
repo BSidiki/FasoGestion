@@ -129,7 +129,7 @@ import { RefData } from '../../core/refdata';
       font-family: ui-monospace, Consolas, monospace;
       font-size: 1.05rem;
       font-weight: 600;
-      background: var(--bg, #f4f6f4);
+      background: var(--surface-2);
       border: 1px dashed var(--border);
       border-radius: 6px;
       padding: 0.6rem;
