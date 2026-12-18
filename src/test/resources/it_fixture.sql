@@ -59,6 +59,11 @@ INSERT INTO products(id,store_id,name,base_unit_id) VALUES (pg_temp.id('SX_riz')
 INSERT INTO product_units(id,store_id,product_id,unit_id,conversion_factor,is_base_unit,selling_price) VALUES
  (pg_temp.id('SX_riz_kg'),pg_temp.id('SX'),pg_temp.id('SX_riz'),(SELECT id FROM units WHERE code='KG'),1,true,600);
 SELECT fn_stock_initial(pg_temp.id('SX'),pg_temp.id('SX_D'),pg_temp.id('SX_riz'),100,500,pg_temp.id('SX_admin'));
+-- personnalisation (V12) : un administrateur des parametres de SX, refuse tant que la licence est expiree
+INSERT INTO roles(id,store_id,code,name) VALUES (pg_temp.id('RX_REGLAGES'),pg_temp.id('SX'),'REGLAGES','Parametres');
+INSERT INTO role_permissions(role_id,permission_id) SELECT pg_temp.id('RX_REGLAGES'), id FROM permissions WHERE code = 'SETTINGS_MANAGE';
+INSERT INTO users(id,store_id,username,password_hash) VALUES (pg_temp.id('SX_reglages'),pg_temp.id('SX'),'reglages','x');
+INSERT INTO user_roles(store_id,user_id,role_id) VALUES (pg_temp.id('SX'),pg_temp.id('SX_reglages'),pg_temp.id('RX_REGLAGES'));
 UPDATE subscriptions SET status = 'EXPIRED' WHERE id = pg_temp.id('SX_SUB');
 
 -- ===== Etape 5 : roles et permissions (Spring Security) =====

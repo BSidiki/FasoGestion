@@ -55,7 +55,7 @@ class BackupIT extends AbstractIT {
         assertThat(name).startsWith("FasoGestion_base_").endsWith("_manuelle.fgbak");
         assertThat(created.body().get("kind").asString()).isEqualTo("MANUAL");
         assertThat(created.body().get("label").asString()).isEqualTo("avant essai");
-        assertThat(created.body().get("schemaVersion").asString()).isEqualTo("11");
+        assertThat(created.body().get("schemaVersion").asString()).isEqualTo("12");
         assertThat(created.body().get("restorable").asBoolean()).isTrue();
         long tables = created.body().get("tables").asLong();
         assertThat(tables).isGreaterThan(40);

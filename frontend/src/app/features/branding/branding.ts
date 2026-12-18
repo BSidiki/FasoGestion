@@ -1,5 +1,6 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   BrandingStore,
   DEFAULT_ACCENT,
@@ -46,7 +47,7 @@ const LOGO_PX = 320;
  */
 @Component({
   selector: 'fg-branding',
-  imports: [FormsModule, Icon, Logo],
+  imports: [FormsModule, RouterLink, Icon, Logo],
   template: `
     <div class="page-head">
       <div>
@@ -55,18 +56,25 @@ const LOGO_PX = 320;
       </div>
       <div class="actions-row">
         @if (dirty()) { <button type="button" class="btn" (click)="undo()" [disabled]="busy()">Annuler les changements</button> }
-        <button type="button" class="btn primary" (click)="save()" [disabled]="busy() || !dirty() || !!pErr() || !!aErr()">
+        <button type="button" class="btn primary" (click)="save()" [disabled]="locked() || busy() || !dirty() || !!pErr() || !!aErr()">
           <fg-icon name="check" [size]="18" />{{ busy() ? 'Enregistrement…' : 'Enregistrer' }}
         </button>
       </div>
     </div>
 
+    @if (locked()) {
+      <div class="banner error">
+        <fg-icon name="lock" />
+        <span>Licence {{ refData.license()?.state === 'NONE' ? 'absente' : 'expirée' }} : la personnalisation ne peut pas être modifiée.
+        L'apparence enregistrée reste affichée. <a routerLink="/licence">Enregistrer une nouvelle clé</a></span>
+      </div>
+    }
     @if (dirty()) {
       <div class="banner warn"><fg-icon name="alert" /><span>Aperçu : les changements s'affichent déjà sur cet écran, mais ne sont pas encore enregistrés.</span></div>
     }
 
     <div class="brand-layout">
-      <div class="brand-forms">
+      <fieldset class="brand-forms" [disabled]="locked()">
         <section class="card">
           <h3>Identité</h3>
           <div class="form-grid">
@@ -142,7 +150,7 @@ const LOGO_PX = 320;
           </div>
           <button type="button" class="btn" (click)="resetAll()" [disabled]="busy() || !brand.current()"><fg-icon name="refresh" [size]="18" />Rétablir</button>
         </section>
-      </div>
+      </fieldset>
 
       <aside class="brand-preview">
         <div class="preview-label">Aperçu</div>
@@ -184,7 +192,7 @@ const LOGO_PX = 320;
 export class BrandingPage implements OnDestroy {
   readonly brand = inject(BrandingStore);
   private readonly notify = inject(Notify);
-  private readonly refData = inject(RefData);
+  readonly refData = inject(RefData);
 
   readonly primarySwatches = PRIMARY_SWATCHES;
   readonly accentSwatches = ACCENT_SWATCHES;
@@ -202,6 +210,11 @@ export class BrandingPage implements OnDestroy {
   readonly busy = signal(false);
   readonly storeName = computed(() => this.brand.current()?.storeName ?? this.refData.license()?.storeName ?? '');
 
+  /** Licence expirée ou absente : modification refusée (le serveur refuse aussi, FG011). */
+  readonly locked = computed(() => {
+    const l = this.refData.license();
+    return !!l && !l.canSell;
+  });
   readonly pErr = computed(() => primaryProblem(this.primary()));
   readonly aErr = computed(() => accentProblem(this.accent()));
   readonly dirty = computed(() => {

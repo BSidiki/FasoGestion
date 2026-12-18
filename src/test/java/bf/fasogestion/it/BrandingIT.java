@@ -1,6 +1,7 @@
 package bf.fasogestion.it;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Base64;
 import java.util.HashMap;
@@ -68,6 +69,22 @@ class BrandingIT extends AbstractIT {
         Http r = put("/api/branding", S1, VENDEUR_PV2, "{\"slogan\":\"Pirate\"}");
         assertThat(r.status()).isEqualTo(403);
         assertThat(delete("/api/branding", S1, VENDEUR_PV2).status()).isEqualTo(403);
+    }
+
+    /** V12 : licence expiree ou absente, la personnalisation ne peut plus etre modifiee (FG011). */
+    @Test
+    void licenceExpireeInterditLaPersonnalisation() throws Exception {
+        java.util.UUID reglages = Ids.of("SX_reglages");
+        assertThat(get("/api/branding", SX, reglages).status()).isEqualTo(200);   // lecture permise
+        Http r = put("/api/branding", SX, reglages, "{\"slogan\":\"Nouveau slogan\"}");
+        assertThat(r.status()).as(r.raw().body()).isEqualTo(403);
+        assertThat(r.body().get("code").asString()).isEqualTo("FG011");
+        // la base refuse aussi l'ecriture directe (trigger V12), meme sans passer par l'application
+        assertThatThrownBy(() -> tx.executeWithoutResult(s -> jdbc.sql(
+                "INSERT INTO store_branding(store_id, slogan) VALUES (?, 'x')").param(SX).update()))
+                .satisfies(e -> assertThat(bf.fasogestion.db.SqlErrors.findSqlException(e).orElseThrow().getSQLState())
+                        .isEqualTo("FG011"));
+        assertThat(jdbc.sql("SELECT count(*) FROM store_branding WHERE store_id = ?").param(SX).query(Integer.class).single()).isZero();
     }
 
     @Test
