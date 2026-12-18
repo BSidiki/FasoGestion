@@ -19,3 +19,4 @@ src/main/resources/application-local.yml
 
 # Cle privee de l editeur (licences) : ne JAMAIS la mettre dans le depot
 editeur-cle-privee.txt
+sauvegardes/

@@ -13,6 +13,7 @@ npm install      # une seule fois, Internet nécessaire
 npm start        # puis ouvrir http://localhost:4200
 ```
 Écrans et choix techniques : [docs/ETAPE6_ANGULAR.md](docs/ETAPE6_ANGULAR.md).
+Import du catalogue depuis Excel ou CSV : [docs/IMPORT_PRODUITS.md](docs/IMPORT_PRODUITS.md).
 
 ## Structure
 | Paquet | Rôle |

@@ -16,7 +16,12 @@ import { Pager } from '../../shared/pager';
   template: `
     <div class="page-head">
       <h1>Produits</h1>
-      @if (auth.has('PRODUCT_MANAGE')) { <a routerLink="/produits/nouveau" class="btn primary">Nouveau produit</a> }
+      @if (auth.has('PRODUCT_MANAGE')) {
+        <div class="actions-row">
+          <a routerLink="/produits/importer" class="btn">Importer un fichier</a>
+          <a routerLink="/produits/nouveau" class="btn primary">Nouveau produit</a>
+        </div>
+      }
     </div>
     <div class="filters card">
       <input type="search" placeholder="Nom, référence ou code-barres" [(ngModel)]="q" (ngModelChange)="search$.next()" aria-label="Rechercher" />
@@ -42,7 +47,11 @@ import { Pager } from '../../shared/pager';
                 <td class="num" [class.danger]="x.quantityOnHand <= x.minimumStock && x.minimumStock > 0">{{ x.quantityOnHand | qty }} {{ x.baseUnitSymbol }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty">Aucun produit.</td></tr>
+              <tr><td colspan="5" class="empty">Aucun produit.
+                @if (auth.has('PRODUCT_MANAGE') && !q && active !== 'false') {
+                  <a routerLink="/produits/importer">Importer votre liste de produits depuis Excel</a>
+                }
+              </td></tr>
             }
           </tbody>
         </table>

@@ -29,10 +29,10 @@ export class Api {
   }
 
   /** Envoi d'un fichier (multipart/form-data, champ "file"). */
-  upload<T>(path: string, file: File): Observable<T> {
+  upload<T>(path: string, file: File, params?: Params): Observable<T> {
     const form = new FormData();
     form.append('file', file, file.name);
-    return this.http.post<T>('/api' + path, form);
+    return this.http.post<T>('/api' + path, form, { params: toParams(params) });
   }
 
   /** Telechargement d'un fichier avec le jeton (un simple lien n'enverrait pas l'en-tete Authorization). */
