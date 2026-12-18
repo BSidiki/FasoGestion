@@ -1,0 +1,92 @@
+# Construit l'installateur Windows sur une machine Windows de GitHub, puis l'essaie pour de vrai :
+# installation silencieuse, connexion, redemarrage du service, mise a jour par-dessus, desinstallation.
+# L'installateur (.exe) est a telecharger dans l'onglet Actions > ce workflow > Artifacts.
+name: Installateur Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  installateur:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - name: Construire l'installateur
+        run: installateur\construire.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FasoGestion-Installation
+          path: installateur/sortie/*.exe
+          retention-days: 30
+          compression-level: 0
+
+      - name: Essai - installation silencieuse
+        run: |
+          $exe = Get-ChildItem installateur\sortie\*.exe | Select-Object -First 1
+          $p = Start-Process $exe.FullName -Wait -PassThru -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
+            '/LOG=installateur\sortie\setup-1.log', '/CODE=CI', '/NOM="Boutique d''essai CI"', '/LOGIN=admin', '/MOTDEPASSE=Essai-CI-2026')
+          Write-Host "code de sortie : $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Essai - services, pare-feu, interface et connexion
+        run: installateur\essai-ci.ps1 -MotDePasse 'Essai-CI-2026'
+
+      - name: Essai - redemarrage du service (la session reste valide)
+        run: |
+          Restart-Service FasoGestion
+          installateur\essai-ci.ps1 -MotDePasse 'Essai-CI-2026'
+
+      - name: Essai - mise a jour par-dessus (donnees gardees)
+        run: |
+          $exe = Get-ChildItem installateur\sortie\*.exe | Select-Object -First 1
+          $p = Start-Process $exe.FullName -Wait -PassThru -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
+            '/LOG=installateur\sortie\setup-2.log')
+          Write-Host "code de sortie : $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+          installateur\essai-ci.ps1 -MotDePasse 'Essai-CI-2026'
+
+      - name: Essai - desinstallation
+        run: |
+          $p = Start-Process "$env:ProgramFiles\FasoGestion\unins000.exe" -Wait -PassThru -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES')
+          Start-Sleep -Seconds 5
+          if (Get-Service FasoGestion, FasoGestionBase -ErrorAction SilentlyContinue) { Write-Host '::error::services encore presents'; exit 1 }
+          if (Get-NetFirewallRule -Name 'FasoGestion-Web' -ErrorAction SilentlyContinue) { Write-Host '::error::regle de pare-feu encore presente'; exit 1 }
+          if (-not (Test-Path "$env:ProgramData\FasoGestion\base\PG_VERSION")) { Write-Host '::error::donnees effacees'; exit 1 }
+          Write-Host 'Desinstallation propre, donnees gardees.'
+
+      - name: Journaux en cas d'echec
+        if: failure()
+        run: |
+          $fichiers = @(Get-ChildItem "$env:ProgramData\FasoGestion\journaux\*" -File -ErrorAction SilentlyContinue) +
+                      @(Get-ChildItem installateur\sortie\*.log -ErrorAction SilentlyContinue)
+          foreach ($f in $fichiers) {
+            Write-Host "===== $($f.FullName)"
+            $lignes = Get-Content $f.FullName -Tail 80
+            $lignes
+            $texte = ($lignes -join '%0A') -replace '::', ': :'
+            Write-Host "::error title=$($f.Name)::$texte"
+          }

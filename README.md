@@ -28,6 +28,10 @@ npm start        # puis ouvrir http://localhost:4200
 | `docs/install_roles.sql` | Création des comptes `fasogestion_owner`, `fasogestion_app` et `fasogestion_api` |
 | `docs/premier_administrateur.sql` | Création d'une entreprise et de son premier administrateur |
 | `frontend/` | Interface Angular (étape 6) |
+| `bf.fasogestion.install`, `installateur/` | Installateur Windows tout-en-un (Java et PostgreSQL embarqués, services, pare-feu), voir [docs/INSTALLATEUR.md](docs/INSTALLATEUR.md) |
+
+> **Installer chez un commerçant** : un seul fichier `FasoGestion-Installation-x.y.z.exe`, rien d'autre à installer
+> ni à lancer. Comment le construire et l'utiliser : [docs/INSTALLATEUR.md](docs/INSTALLATEUR.md).
 
 ## Lancer l'application
 
