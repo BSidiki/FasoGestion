@@ -32,6 +32,12 @@ export const routes: Routes = [
       { path: 'achats/:id', ...p('/achats'), loadComponent: () => import('./features/purchases/purchase-detail').then((m) => m.PurchaseDetailPage) },
       { path: 'receptions/:id', ...p('/achats'), loadComponent: () => import('./features/purchases/receipt-detail').then((m) => m.ReceiptDetailPage) },
       { path: 'produits', ...p('/produits'), loadComponent: () => import('./features/products/products-list').then((m) => m.ProductsListPage) },
+      {
+        path: 'produits/importer',
+        canActivate: [permGuard],
+        data: { perms: ['PRODUCT_MANAGE'] },
+        loadComponent: () => import('./features/products/product-import').then((m) => m.ProductImportPage),
+      },
       { path: 'produits/nouveau', ...p('/produits'), loadComponent: () => import('./features/products/product-form').then((m) => m.ProductFormPage) },
       { path: 'produits/:id', ...p('/produits'), loadComponent: () => import('./features/products/product-form').then((m) => m.ProductFormPage) },
       { path: 'stock', ...p('/stock'), loadComponent: () => import('./features/stock/stock').then((m) => m.StockPage) },

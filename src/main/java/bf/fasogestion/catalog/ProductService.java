@@ -115,6 +115,11 @@ public class ProductService {
 
     @Transactional(timeout = 10)
     public ProductView create(CurrentUser user, CreateProduct req) {
+        return view(user, insert(user, req));
+    }
+
+    /** Creation sans relecture de la fiche (utilisee aussi par l'import de fichier). Transaction en cours. */
+    public Product insert(CurrentUser user, CreateProduct req) {
         requireCategory(user, req.categoryId());
         Unit base = requireUnit(req.baseUnitId());
         Product p = Product.create();
@@ -140,7 +145,45 @@ public class ProductService {
             }
         }
         packagings.flush();
-        return view(user, p);
+        return p;
+    }
+
+    /**
+     * Mise a jour par l'import : seuls les champs non nuls changent ; les prix concernent le
+     * conditionnement de base et sont historises s'ils changent.
+     */
+    public void importUpdate(CurrentUser user, UUID productId, String name, String reference, String barcode,
+                      UUID categoryId, String description, BigDecimal minimumStock,
+                      BigDecimal purchasePrice, BigDecimal sellingPrice) {
+        Product p = find(user, productId);
+        if (name != null) p.setName(name.trim());
+        if (reference != null) p.setReference(blankToNull(reference));
+        if (barcode != null) p.setBarcode(blankToNull(barcode));
+        if (categoryId != null) p.setCategoryId(categoryId);
+        if (description != null) p.setDescription(description);
+        if (minimumStock != null) p.setMinimumStock(minimumStock);
+        products.flush();
+        if (purchasePrice == null && sellingPrice == null) return;
+        ProductUnit pu = packagings.findByStoreIdAndProductId(user.storeId(), productId).stream()
+                .filter(ProductUnit::getIsBaseUnit).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Produit sans conditionnement de base"));
+        BigDecimal pp = purchasePrice != null ? purchasePrice : pu.getPurchasePrice();
+        BigDecimal sp = sellingPrice != null ? sellingPrice : pu.getSellingPrice();
+        if (pu.getPurchasePrice().compareTo(pp) != 0 || pu.getSellingPrice().compareTo(sp) != 0) {
+            pu.setPurchasePrice(pp);
+            pu.setSellingPrice(sp);
+            history(user, pu);
+            packagings.flush();
+        }
+    }
+
+    /** Creation d'une categorie sans relecture (import). */
+    public UUID insertCategory(CurrentUser user, String name) {
+        Category c = Category.create();
+        c.setStoreId(user.storeId());
+        c.setName(name.trim());
+        categories.saveAndFlush(c);
+        return c.getId();
     }
 
     @Transactional(timeout = 10)
