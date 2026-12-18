@@ -28,6 +28,11 @@ de captures avant/après). Le bouton « Rétablir » y revient.
 - **Aperçu en direct** : chaque changement s'applique à toute l'application avant l'enregistrement ; quitter
   l'écran sans enregistrer remet l'apparence enregistrée.
 
+## Licence
+Modifier ou rétablir la personnalisation demande une licence **active ou en période de grâce** (même règle que
+le catalogue). Licence expirée ou absente : l'écran passe en lecture seule et la base refuse toute écriture
+dans `store_branding` (trigger V12, erreur FG011, 403). L'apparence déjà enregistrée reste affichée.
+
 ## Limite connue
 L'écran de connexion d'un poste qui ne s'est **jamais** connecté affiche FasoGestion : l'apparence n'est pas
 servie sans connexion, pour ne pas révéler le nom des entreprises à qui tape un code au hasard.

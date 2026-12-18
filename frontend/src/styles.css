@@ -710,7 +710,9 @@ a.tile-hero:hover { border: 0; box-shadow: 0 18px 40px -14px rgba(var(--brand-de
 /* ================================================================ écran Personnalisation */
 .page-sub { margin: 0.25rem 0 0; }
 .brand-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.1rem; align-items: start; }
-.brand-forms { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.brand-forms { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; border: 0; padding: 0; margin: 0; }
+.brand-forms:disabled { opacity: 0.6; }
+.brand-forms:disabled .swatch, .brand-forms:disabled label.btn { pointer-events: none; }
 .brand-forms .card { margin: 0; }
 .brand-forms h3:first-child { margin-top: 0; }
 .brand-forms small.muted { font-weight: 450; }
