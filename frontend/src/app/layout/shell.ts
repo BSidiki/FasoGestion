@@ -6,18 +6,19 @@ import { DateTimePipe } from '../core/format';
 import { Notify } from '../core/notify';
 import { RefData } from '../core/refdata';
 import { NAV } from '../nav';
-import { Icon, Logo } from '../shared/icon';
+import { Icon } from '../shared/icon';
+import { Brand } from '../shared/brand';
+import { BrandingStore } from '../core/branding';
 import { Theme } from '../core/theme';
 
 @Component({
   selector: 'fg-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DateTimePipe, Icon, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DateTimePipe, Icon, Brand],
   template: `
     <div class="app" [class.menu-open]="menuOpen()">
       <nav class="sidebar" aria-label="Menu principal">
         <a routerLink="/" class="side-brand">
-          <fg-logo [size]="38" />
-          <span class="brand-text"><b>Faso</b><span>Gestion</span></span>
+          <fg-brand [size]="38" [slogan]="true" />
         </a>
         <div class="side-scroll">
           <a routerLink="/" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
@@ -43,7 +44,7 @@ import { Theme } from '../core/theme';
       <div class="main-col">
         <header class="topbar">
           <button type="button" class="icon-btn menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Menu"><fg-icon name="menu" /></button>
-          <a routerLink="/" class="top-brand"><fg-logo [size]="30" /><span class="brand-text"><b>Faso</b><span>Gestion</span></span></a>
+          <a routerLink="/" class="top-brand"><fg-brand [size]="30" /></a>
           <span class="top-date"><fg-icon name="calendar" [size]="16" />{{ todayLabel }}</span>
           <span class="spacer"></span>
           <span class="chip chip-live" title="Les données restent sur l'ordinateur de la boutique"><i class="dot"></i>Données locales</span>
@@ -134,6 +135,8 @@ export class Shell {
   constructor() {
     this.auth.refresh();
     this.refData.loadLicense().subscribe({ error: () => undefined });
+    // apparence de l'entreprise : celle gardée sur le poste s'affiche déjà, on la met à jour
+    inject(BrandingStore).load().subscribe({ error: () => undefined });
     inject(Router)
       .events.pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.menuOpen.set(false));

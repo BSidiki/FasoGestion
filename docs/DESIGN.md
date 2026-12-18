@@ -12,7 +12,9 @@
 ## Jetons (frontend/src/styles.css)
 Toutes les couleurs passent par des variables CSS (`--primary`, `--surface`, `--text`, `--muted`, `--border`, `--danger`…).
 Le thème sombre redéfinit ces variables sous `:root[data-theme='dark']`. Ne jamais écrire de couleur en dur dans un
-écran : utiliser une variable, sinon le thème sombre casse. Les anciens noms (`--green`, `--red`, `--amber`…) restent
+écran : utiliser une variable, sinon le thème sombre **et la personnalisation** cassent.
+Les couleurs de marque viennent toutes de la palette `--brand-50…900`, `--brand-rgb`, `--accent-*`, `--gold` :
+le client peut les changer (voir `docs/PERSONNALISATION.md`). Logo + nom : `<fg-brand />`, jamais `<fg-logo />` seul. Les anciens noms (`--green`, `--red`, `--amber`…) restent
 des alias.
 
 ## Composants réutilisables

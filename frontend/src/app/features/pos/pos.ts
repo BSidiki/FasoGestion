@@ -7,6 +7,7 @@ import { FORMAT_PIPES, PAYMENT_METHODS, round2 } from '../../core/format';
 import { CashRegister, Customer, Product, Sale, StoreLocation } from '../../core/models';
 import { Notify } from '../../core/notify';
 import { RefData } from '../../core/refdata';
+import { BrandingStore } from '../../core/branding';
 import { ProductPicker } from '../../shared/product-picker';
 
 interface CartLine {
@@ -152,6 +153,11 @@ const CART_KEY = 'fasogestion.pos.cart';
       <div class="modal-back">
         <div class="modal receipt" role="dialog" aria-label="Ticket de caisse">
           <div class="print-area">
+            <div class="ticket-head">
+              @if (brand.logo(); as src) { <img class="ticket-logo" [src]="src" alt="" /> }
+              @if (brand.name(); as n) { <strong class="ticket-name">{{ n }}</strong> }
+              @if (brand.slogan(); as sl) { <small class="ticket-slogan">{{ sl }}</small> }
+            </div>
             <h2>{{ storeName() }}</h2>
             <p>Vente {{ s.number }}<br />{{ s.validatedAt ?? s.saleDate | dt }}</p>
             @if (s.customerName) { <p>Client : {{ s.customerName }}</p> }
@@ -171,7 +177,7 @@ const CART_KEY = 'fasogestion.pos.cart';
               }
               @if (s.remainingDue > 0) { <tr class="grand"><td>Reste dû</td><td class="num">{{ s.remainingDue | fcfa }}</td></tr> }
             </table>
-            <p class="center">Merci de votre visite !</p>
+            <p class="center ticket-foot">{{ brand.ticketMessage() ?? 'Merci de votre visite !' }}</p>
           </div>
           <div class="modal-actions no-print">
             <button type="button" class="btn" (click)="print()">Imprimer le ticket</button>
@@ -187,6 +193,7 @@ export class PosPage {
   readonly auth = inject(Auth);
   private readonly api = inject(Api);
   private readonly refData = inject(RefData);
+  readonly brand = inject(BrandingStore);
   private readonly notify = inject(Notify);
   readonly picker = viewChild<ProductPicker>('picker');
   readonly methods = PAYMENT_METHODS;

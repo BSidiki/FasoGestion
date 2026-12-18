@@ -7,6 +7,7 @@ import { FORMAT_PIPES, PAYMENT_METHODS, fcfa, round2 } from '../../core/format';
 import { CashRegister, Sale, SalesReturn, StoreLocation } from '../../core/models';
 import { Notify } from '../../core/notify';
 import { RefData, nameOf } from '../../core/refdata';
+import { BrandingStore } from '../../core/branding';
 
 interface ReturnRow {
   saleItemId: string;
@@ -33,6 +34,10 @@ interface ReturnRow {
       </div>
 
       <div class="print-area card">
+        <div class="print-only print-brand">
+          @if (brand.logo(); as src) { <img [src]="src" alt="" /> }
+          <div><strong>{{ brand.printName() }}</strong>@if (brand.slogan(); as sl) { <br /><small>{{ sl }}</small> }</div>
+        </div>
         <div class="kv">
           <div><span>Date</span><strong>{{ s.validatedAt ?? s.saleDate | dt }}</strong></div>
           <div><span>Boutique</span><strong>{{ storeName(s.storeLocationId) }}</strong></div>
@@ -147,6 +152,7 @@ export class SaleDetailPage implements OnInit {
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
   private readonly refData = inject(RefData);
+  readonly brand = inject(BrandingStore);
   readonly methods = PAYMENT_METHODS;
 
   readonly sale = signal<Sale | null>(null);

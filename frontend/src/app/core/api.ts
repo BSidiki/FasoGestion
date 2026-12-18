@@ -24,8 +24,8 @@ export class Api {
     return this.http.put<T>('/api' + path, body);
   }
 
-  delete(path: string): Observable<void> {
-    return this.http.delete<void>('/api' + path);
+  delete<T = void>(path: string): Observable<T> {
+    return this.http.delete<T>('/api' + path);
   }
 
   /** Envoi d'un fichier (multipart/form-data, champ "file"). */

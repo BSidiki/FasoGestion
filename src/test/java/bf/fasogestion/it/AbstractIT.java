@@ -118,6 +118,10 @@ public abstract class AbstractIT {
         return send(authed(path, user).GET().build());
     }
 
+    protected Http delete(String path, UUID store, UUID user) throws Exception {
+        return send(authed(path, user).DELETE().build());
+    }
+
     /** Requete sans jeton, ou avec des en-tetes libres (tests de securite). */
     protected Http raw(String method, String path, String body, String... headers) throws Exception {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));

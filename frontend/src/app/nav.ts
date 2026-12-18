@@ -55,6 +55,7 @@ export const NAV: NavGroup[] = [
     items: [
       { path: '/utilisateurs', label: 'Utilisateurs et rôles', perms: ['USER_MANAGE'], icon: 'shield' },
       { path: '/sauvegardes', label: 'Sauvegardes', perms: ['BACKUP_MANAGE'], icon: 'database' },
+      { path: '/personnalisation', label: 'Personnalisation', perms: ['SETTINGS_MANAGE'], icon: 'palette' },
       { path: '/licence', label: 'Licence', perms: [], icon: 'key' },
       { path: '/compte', label: 'Mon compte', perms: [], icon: 'user' },
     ],
