@@ -41,6 +41,7 @@ export const routes: Routes = [
       { path: 'inventaires/:id', ...p('/inventaires'), loadComponent: () => import('./features/stock/count-form').then((m) => m.CountFormPage) },
       { path: 'utilisateurs', ...p('/utilisateurs'), loadComponent: () => import('./features/admin/users').then((m) => m.UsersPage) },
       { path: 'sauvegardes', ...p('/sauvegardes'), loadComponent: () => import('./features/backup/backups').then((m) => m.BackupsPage) },
+      { path: 'personnalisation', ...p('/personnalisation'), loadComponent: () => import('./features/branding/branding').then((m) => m.BrandingPage) },
       { path: 'licence', loadComponent: () => import('./features/license/license').then((m) => m.LicensePage) },
       { path: 'compte', loadComponent: () => import('./features/account/account').then((m) => m.AccountPage) },
     ],

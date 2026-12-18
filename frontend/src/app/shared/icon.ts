@@ -11,6 +11,9 @@ function rr(x: number, y: number, w: number, h: number, r: number): string {
 
 /** Jeu d'icônes dessinées pour FasoGestion (trait de 24 px, aucune ressource Internet). */
 const ICONS: Record<string, string[]> = {
+  palette: ['M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z', c(7.5, 11, 1.2), c(10.5, 7, 1.2), c(15.5, 7.5, 1.2)],
+  image: [rr(3, 4, 18, 16, 2), c(9, 9.5, 1.8), 'M21 16l-5-5-9 9'],
+  upload: ['M12 15V3', 'M7 8l5-5 5 5', 'M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'],
   home: ['M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
   cart: [c(9, 20, 1.4), c(18, 20, 1.4), 'M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H5.9'],
   receipt: ['M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z', 'M9 8h6M9 12h6M9 16h3'],
@@ -71,7 +74,7 @@ export class Icon {
 
 let logoCount = 0;
 
-/** Logo FasoGestion : étoile dorée du Faso au-dessus de barres de croissance. */
+/** Logo FasoGestion : étoile dorée du Faso au-dessus de barres de croissance (suit les couleurs choisies). */
 @Component({
   selector: 'fg-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,15 +83,15 @@ let logoCount = 0;
     <svg viewBox="0 0 48 48" [attr.width]="size()" [attr.height]="size()">
       <defs>
         <linearGradient [attr.id]="gid" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#10b981" />
-          <stop offset="1" stop-color="#065f46" />
+          <stop offset="0" style="stop-color: var(--brand-500)" />
+          <stop offset="1" style="stop-color: var(--brand-800)" />
         </linearGradient>
       </defs>
       <rect width="48" height="48" rx="13" [attr.fill]="'url(#' + gid + ')'" />
-      <rect x="11" y="27" width="6" height="11" rx="2" fill="#ecfdf5" opacity=".75" />
-      <rect x="21" y="22" width="6" height="16" rx="2" fill="#ecfdf5" opacity=".88" />
-      <rect x="31" y="17" width="6" height="21" rx="2" fill="#ecfdf5" />
-      <path d="M17 7.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#fbbf24" />
+      <rect x="11" y="27" width="6" height="11" rx="2" style="fill: var(--brand-50)" opacity=".75" />
+      <rect x="21" y="22" width="6" height="16" rx="2" style="fill: var(--brand-50)" opacity=".88" />
+      <rect x="31" y="17" width="6" height="21" rx="2" style="fill: var(--brand-50)" />
+      <path d="M17 7.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z" style="fill: var(--gold-soft)" />
     </svg>
   `,
 })

@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { updateThemeColor } from './branding';
 
 const KEY = 'fasogestion.theme';
 
@@ -27,5 +28,5 @@ function initial(): boolean {
 
 function apply(dark: boolean): void {
   document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1410' : '#065f46');
+  updateThemeColor();
 }

@@ -7,6 +7,7 @@ import { Api, Params } from '../../core/api';
 import { FORMAT_PIPES, today } from '../../core/format';
 import { Notify } from '../../core/notify';
 import { RefData } from '../../core/refdata';
+import { BrandingStore } from '../../core/branding';
 import {
   CashReport,
   DebtsReport,
@@ -46,7 +47,8 @@ function iso(d: Date): string {
     </div>
 
     <div class="print-only print-head">
-      <strong>{{ storeName() }}</strong> · {{ tabLabel() }}<br />
+      @if (brand.logo(); as src) { <img class="print-head-logo" [src]="src" alt="" /> }
+      <strong>{{ brand.name() ?? storeName() }}</strong> · {{ tabLabel() }}<br />
       @if (usesDates()) { Période du {{ from | dt: true }} au {{ to | dt: true }} · }
       {{ scopeText() }} · imprimé le {{ now | dt }}
     </div>
@@ -288,6 +290,7 @@ export class ReportsPage {
   private readonly router = inject(Router);
   private readonly notify = inject(Notify);
   private readonly refData = inject(RefData);
+  readonly brand = inject(BrandingStore);
 
   readonly tabs = TABS;
   readonly tab = signal<Tab>('ventes');

@@ -3,30 +3,34 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { errorMessage } from '../../core/errors';
-import { Icon, Logo } from '../../shared/icon';
+import { Icon } from '../../shared/icon';
+import { Brand } from '../../shared/brand';
+import { BrandingStore } from '../../core/branding';
 
 @Component({
   selector: 'fg-login',
-  imports: [FormsModule, Icon, Logo],
+  imports: [FormsModule, Icon, Brand],
   template: `
     <div class="login-page">
       <aside class="login-hero">
         <div class="hero-pattern" aria-hidden="true"></div>
         <div class="hero-inner">
-          <div class="hero-brand"><fg-logo [size]="44" /><span class="brand-text"><b>Faso</b><span>Gestion</span></span></div>
+          <div class="hero-brand"><fg-brand [size]="44" [slogan]="true" /></div>
           <h2 class="hero-title">Pilotez votre commerce,<br /><em>même sans Internet.</em></h2>
           <ul class="hero-points">
             <li><span><fg-icon name="lock" /></span><div><b>Vos données chez vous</b><small>Tout reste sur l'ordinateur de la boutique.</small></div></li>
             <li><span><fg-icon name="wifi" /></span><div><b>Toute l'équipe connectée</b><small>Ordinateurs et téléphones via le réseau local.</small></div></li>
             <li><span><fg-icon name="chart" /></span><div><b>Des chiffres clairs</b><small>Ventes, marges, stock et dettes en un coup d'œil.</small></div></li>
           </ul>
-          <p class="hero-foot">Conçu au Burkina Faso, pour les commerçants d'ici.</p>
+          <p class="hero-foot">
+            @if (brand.current()) { Propulsé par FasoGestion · conçu au Burkina Faso. } @else { Conçu au Burkina Faso, pour les commerçants d'ici. }
+          </p>
         </div>
       </aside>
 
       <main class="login-side">
         <form class="login-card" (ngSubmit)="submit()" #f="ngForm">
-          <div class="login-mobile-brand"><fg-logo [size]="40" /><span class="brand-text"><b>Faso</b><span>Gestion</span></span></div>
+          <div class="login-mobile-brand"><fg-brand [size]="40" [slogan]="true" /></div>
           <div>
             <h1>Bon retour</h1>
             <p class="muted">Connectez-vous pour ouvrir votre boutique.</p>
@@ -65,6 +69,7 @@ import { Icon, Logo } from '../../shared/icon';
 })
 export class LoginPage {
   readonly auth = inject(Auth);
+  readonly brand = inject(BrandingStore);
   private readonly router = inject(Router);
   storeCode = this.auth.lastStoreCode();
   username = '';
